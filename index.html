@@ -593,6 +593,24 @@ h1.schermata{font-size:1.5rem;margin:0 0 2px}
 .suggerimenti{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .suggerimenti::-webkit-scrollbar{display:none}
 .suggerimenti button{flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:.9rem}
+/* Hint swipe suggerimenti hero: peek + fade ai bordi + indicatore «Scorri» */
+.swipe-suggerimenti{position:relative;z-index:1}
+.suggerimenti{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.suggerimenti.nudge{scroll-snap-type:none}
+.suggerimenti button{scroll-snap-align:start}
+@media(max-width:979px){
+  .suggerimenti,.riga-rapida,.chip-row{--fade-sx:0px;--fade-dx:34px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fade-sx),#000 calc(100% - var(--fade-dx)),transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 var(--fade-sx),#000 calc(100% - var(--fade-dx)),transparent 100%)}
+}
+.hint-scorri{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:2;
+  display:flex;align-items:center;gap:1px;background:var(--giallo);color:#3A2A00;
+  font-weight:800;font-size:.82rem;line-height:1;padding:8px 7px 8px 11px;border-radius:999px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .35s ease}
+.swipe-suggerimenti.hint-attivo .hint-scorri{opacity:1}
+.hint-scorri svg{width:16px;height:16px;flex:0 0 auto;animation:hint-freccia 1s ease-in-out infinite}
+@keyframes hint-freccia{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.hint-scorri{transition:none}.hint-scorri svg{animation:none}}
 .macro-griglia{gap:8px;margin-bottom:10px}
 .macro-card{padding:10px 11px;min-height:0;border-radius:16px}
 .macro-card .macro-icona{font-size:1.35rem}
@@ -763,6 +781,7 @@ nav.bottom button.centrale .plus svg{width:24px;height:24px}
   .hero-scoperta{padding:16px 18px 14px}
   .hero-scoperta h1{font-size:1.7rem}
   .suggerimenti{flex-wrap:wrap;overflow:visible}
+  .hint-scorri{display:none}
   .macro-griglia{grid-template-columns:repeat(4,1fr);gap:10px}
   #feed-vicini,#feed-masti,#lista-masti{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
   #feed-vicini .card,#feed-masti .card,#lista-masti .card{margin-bottom:0}
@@ -845,12 +864,15 @@ nav.bottom button.centrale .plus svg{width:24px;height:24px}
             <input type="search" id="cerca-bacheca" placeholder="Scrivi il problema: es. mi perde il rubinetto…" autocomplete="off">
             <button type="button" class="pulisci" id="pulisci-bacheca" aria-label="Cancella la ricerca in bacheca" hidden>×</button>
           </div>
-          <div class="suggerimenti" aria-label="Problemi più cercati">
-            <button type="button" data-ricerca-popolare="mi perde il rubinetto">💧 Mi perde il rubinetto</button>
-            <button type="button" data-ricerca-popolare="lavatrice non scarica">🧺 Lavatrice non scarica</button>
-            <button type="button" data-ricerca-popolare="tapparella bloccata">🪟 Tapparella bloccata</button>
-            <button type="button" data-ricerca-popolare="schermo rotto">📱 Schermo rotto</button>
-            <button type="button" data-ricerca-popolare="SPID">🪪 Mi serve SPID</button>
+          <div class="swipe-suggerimenti" id="swipe-suggerimenti">
+            <div class="suggerimenti" id="suggerimenti-hero" aria-label="Problemi più cercati">
+              <button type="button" data-ricerca-popolare="mi perde il rubinetto">💧 Mi perde il rubinetto</button>
+              <button type="button" data-ricerca-popolare="lavatrice non scarica">🧺 Lavatrice non scarica</button>
+              <button type="button" data-ricerca-popolare="tapparella bloccata">🪟 Tapparella bloccata</button>
+              <button type="button" data-ricerca-popolare="schermo rotto">📱 Schermo rotto</button>
+              <button type="button" data-ricerca-popolare="SPID">🪪 Mi serve SPID</button>
+            </div>
+            <span class="hint-scorri" aria-hidden="true">Scorri<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 7-6 7M13 5l6 7-6 7"/></svg></span>
           </div>
         </div>
         <div class="macro-griglia" id="macro-griglia" role="group" aria-label="Quattro modi per trovare aiuto"></div>
@@ -3253,6 +3275,71 @@ $("#reset-demo").onclick = () => {
   renderTutto(); vai("bacheca");
   toast("Demo a 2 persone azzerata: Marco ★ 12, Antonio ★ 8 (3 impegnate), chat e agende iniziali ripristinate.");
 };
+
+/* ---------- Hint swipe suggerimenti hero (solo mobile) ---------- */
+function aggiornaFadeRiga(el){
+  const max = el.scrollWidth - el.clientWidth;
+  el.style.setProperty("--fade-sx", el.scrollLeft > 4 ? "26px" : "0px");
+  el.style.setProperty("--fade-dx", (max > 4 && el.scrollLeft < max - 4) ? "34px" : "0px");
+}
+$$(".suggerimenti,.riga-rapida,.chip-row").forEach(el => {
+  aggiornaFadeRiga(el);
+  el.addEventListener("scroll", () => aggiornaFadeRiga(el), {passive:true});
+});
+window.addEventListener("resize", () =>
+  $$(".suggerimenti,.riga-rapida,.chip-row").forEach(aggiornaFadeRiga));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() =>
+  $$(".suggerimenti,.riga-rapida,.chip-row").forEach(aggiornaFadeRiga));
+(function hintSwipeSuggerimenti(){
+  const wrap = $("#swipe-suggerimenti"), riga = $("#suggerimenti-hero");
+  if (!wrap || !riga) return;
+  let visto = false;
+  try { visto = sessionStorage.getItem("trovamasto-hint-swipe") === "1"; } catch(e) {}
+  const mobile = () => window.matchMedia("(max-width:979px)").matches;
+  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scorrevole = () => riga.scrollWidth > riga.clientWidth + 4;
+  let raf = 0, timer = 0, animando = false, fermato = visto;
+  function segnaVisto(){
+    try { sessionStorage.setItem("trovamasto-hint-swipe", "1"); } catch(e) {}
+  }
+  function ferma(marca){
+    if (fermato && marca) { wrap.classList.remove("hint-attivo"); return; }
+    fermato = true;
+    cancelAnimationFrame(raf); clearTimeout(timer); animando = false;
+    riga.classList.remove("nudge");
+    wrap.classList.remove("hint-attivo");
+    if (marca) segnaVisto();
+  }
+  ["pointerdown","touchstart","wheel"].forEach(ev =>
+    riga.addEventListener(ev, () => ferma(true), {passive:true}));
+  riga.addEventListener("scroll", () => {
+    if (!animando && riga.scrollLeft > 4) ferma(true);
+  }, {passive:true});
+  function nudge(volte){
+    if (fermato || volte <= 0 || !mobile() || ridotto) { if (!ridotto) ferma(true); return; }
+    animando = true;
+    riga.classList.add("nudge");   // lo snap annullerebbe il piccolo scroll programmato
+    const partenza = riga.scrollLeft, meta = partenza + 34, durata = 620, t0 = performance.now();
+    (function passo(t){
+      if (fermato) return;
+      const p = Math.min(1, (t - t0) / durata);
+      const e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;   // easeInOut
+      riga.scrollLeft = partenza + (meta - partenza) * (p < .5 ? e*2 : 2 - e*2) / 1;
+      if (p < 1) { raf = requestAnimationFrame(passo); return; }
+      riga.scrollLeft = partenza; animando = false;
+      riga.classList.remove("nudge");
+      timer = setTimeout(() => nudge(volte - 1), 650);
+    })(t0);
+  }
+  function avvia(){
+    if (fermato || !mobile() || !scorrevole()) return;
+    wrap.classList.add("hint-attivo");
+    if (ridotto) return;               // freccia statica, niente nudge
+    timer = setTimeout(() => nudge(3), 700);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(avvia);
+  else avvia();
+})();
 
 /* ---------- Avvio ---------- */
 renderMacro();
