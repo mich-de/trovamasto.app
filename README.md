@@ -15,14 +15,22 @@ Una web app statica mobile-first (HTML/CSS/JS vanilla, nessun backend, nessun bu
 per testare l'esperienza prima del lancio. **Nomi, annunci, recensioni e Stelle sono dati di
 esempio**: non esiste nessun account reale e niente viene inviato a un server.
 
-Schermate interattive: Bacheca con scoperta rapida («Di cosa hai bisogno?» scritto come
-in casa, problemi più cercati toccabili, 4 macro-gruppi, catalogo sfogliabile per
-categoria, comune a foglio, «Disponibili oggi»), scheda servizio, Masti con la stessa
-logica e «Solo verificati», Pubblica (precompilabile dal catalogo), Chat protetta con
+Schermate interattive: **Home hub** con 3 card-menu (Bacheca annunci, Bacheca Masti,
+Vicini che si prestano), onboarding in 3 passi e blocco informativo indicizzabile;
+**Bacheca annunci** con ricerca («Di cosa hai bisogno?» scritto come in casa, problemi
+più cercati toccabili, 4 macro-gruppi, catalogo sfogliabile per categoria, comune a
+foglio, «Disponibili oggi») e feed unico di annunci tra vicini e richieste ai Masti;
+**Bacheca Masti** con la stessa logica e «Solo verificati»; **Vicini che si prestano**
+(nuova) con ricerca, filtro comune/oggi e i 4 vicini di esempio (Giulia N., Rosa D.,
+Luca F., Anna B.) con competenze, rating, disponibilità e chat diretta.
+In più: scheda servizio, Pubblica (precompilabile dal catalogo), Chat protetta con
 flusso di accordo, Agenda anti-sovrapposizioni, Recensione, Segnala un problema,
 Profilo con regole e FAQ, **Conversazioni (inbox)** con non letti e notifiche.
-In più, dettaglio annuncio, profilo Masto e dettaglio appuntamento toccando le card.
-Barra inferiore a 5 voci: Bacheca, Masti, Pubblica (centrale), Agenda, Profilo.
+Dettaglio annuncio, profilo Masto e dettaglio appuntamento toccando le card.
+Barra inferiore a 5 voci: Annunci, Masti, Pubblica (centrale), Agenda, Profilo.
+**Hamburger menu** in alto (mobile e desktop) apre un drawer con Home, Bacheca annunci,
+Bacheca Masti, Vicini che si prestano, Pubblica, Agenda, Conversazioni e Profilo
+(Esc o tocco sul velo per chiudere).
 
 ## Come si apre in locale
 
@@ -39,11 +47,25 @@ Su telefono si vede a schermo intero; su desktop usa tutta la larghezza (conteni
 
 ## Come si pubblica su GitHub Pages
 
-1. Carica nella repository `index.html`, `catalogo.js`, la cartella `assets/` e `.nojekyll`.
+1. Carica nella repository `index.html`, `catalogo.js`, la cartella `assets/`, `.nojekyll`,
+   `robots.txt` e `sitemap.xml`.
 2. In **Settings → Pages**: *Deploy from a branch*, branch `main`, cartella `/ (root)`.
 3. La demo sarà raggiungibile all'indirizzo Pages della repository.
    Il dominio `trovamasto.app` si collega dopo, da **Settings → Pages → Custom domain**
    e con i record DNS dal registrar.
+
+## SEO (17/12/2026)
+
+- `canonical`, Open Graph, Twitter e JSON-LD puntano a `https://trovamasto.app/`
+  (dominio ufficiale; aggiornare se si cambia dominio).
+- JSON-LD `@graph`: `Organization`, `WebSite`, `WebApplication` e `FAQPage` con le
+  stesse domande mostrate in Home.
+- Blocco testuale statico nella Home (cos'è, come funziona, comuni serviti, FAQ):
+  contenuto leggibile senza interazione, così i crawler vedono testo reale e non solo
+  la schermata attiva dell'app.
+- `robots.txt` con `Allow: /` e riferimento alla sitemap; `sitemap.xml` con la Home.
+- Meta `geo.region` (`IT-NA`) e `geo.placename` (Penisola Sorrentina), `og:image:alt`
+  e `twitter:image:alt`.
 
 Densità (feedback di Michele, 17/12/2026): spazi ottimizzati tagliando padding e
 gap, non il font — corpo 16,5px, testo card/chat ~16px, target touch min 44px,
