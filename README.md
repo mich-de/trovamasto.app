@@ -49,9 +49,10 @@ Densità (feedback di Michele, 17/12/2026): spazi ottimizzati tagliando padding 
 gap, non il font — corpo 16,5px, testo card/chat ~16px, target touch min 44px,
 header e bottom nav compatti, suggerimenti a scorrimento orizzontale, bolle chat
 compatte con composer fisso in basso e conversazioni seed realistiche (persiana,
-trasloco, armadio, rubinetto). Suggerimenti hero in mobile: ultimo chip tagliato
+trasloco, armadio, rubinetto). Suggerimenti hero e «Trova il Masto giusto» in mobile: ultimo chip tagliato
 (peek), fade ai bordi e hint swipe animato «Scorri» con piccolo nudge (3 volte,
-poi sparisce per la sessione; con `prefers-reduced-motion` resta freccia statica,
+poi sparisce per la sessione; i due hint sono coordinati, parte solo quello in
+vista e mai due insieme; con `prefers-reduced-motion` resta freccia statica,
 su desktop niente hint). Stato demo in `localStorage` chiave
 `trovamasto-demo-2persone-v3` (la v3 riparte pulita con le nuove conversazioni).
 

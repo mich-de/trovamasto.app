@@ -906,10 +906,13 @@ nav.bottom button.centrale .plus svg{width:24px;height:24px}
             <input type="search" id="cerca-masti" placeholder="Nome, mestiere o lavoro… es. caldaie" autocomplete="off">
             <button type="button" class="pulisci" id="pulisci-masti" aria-label="Cancella la ricerca Masti" hidden>×</button>
           </div>
-          <div class="suggerimenti" aria-label="Ricerche rapide Masti">
-            <button type="button" data-ricerca-popolare-masti="rubinetto perde">💧 Rubinetto che perde</button>
-            <button type="button" data-ricerca-popolare-masti="salvavita">⚡ Salvavita</button>
-            <button type="button" data-ricerca-popolare-masti="persiana">🪟 Persiane</button>
+          <div class="swipe-suggerimenti" id="swipe-suggerimenti-masti">
+            <div class="suggerimenti" id="suggerimenti-masti" aria-label="Ricerche rapide Masti">
+              <button type="button" data-ricerca-popolare-masti="rubinetto perde">💧 Rubinetto che perde</button>
+              <button type="button" data-ricerca-popolare-masti="salvavita">⚡ Salvavita</button>
+              <button type="button" data-ricerca-popolare-masti="persiana">🪟 Persiane</button>
+            </div>
+            <span class="hint-scorri" aria-hidden="true">Scorri<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 7-6 7M13 5l6 7-6 7"/></svg></span>
           </div>
         </div>
         <div class="scorciatoie" role="group" aria-label="Scorciatoie mestiere" style="grid-template-columns:repeat(3,1fr)">
@@ -3291,54 +3294,86 @@ window.addEventListener("resize", () =>
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() =>
   $$(".suggerimenti,.riga-rapida,.chip-row").forEach(aggiornaFadeRiga));
 (function hintSwipeSuggerimenti(){
-  const wrap = $("#swipe-suggerimenti"), riga = $("#suggerimenti-hero");
-  if (!wrap || !riga) return;
-  let visto = false;
-  try { visto = sessionStorage.getItem("trovamasto-hint-swipe") === "1"; } catch(e) {}
+  /* Due hint (hero Bacheca + «Trova il Masto giusto») coordinati:
+     parte solo quando la sezione è in vista e mai due pill insieme. */
   const mobile = () => window.matchMedia("(max-width:979px)").matches;
   const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const scorrevole = () => riga.scrollWidth > riga.clientWidth + 4;
-  let raf = 0, timer = 0, animando = false, fermato = visto;
-  function segnaVisto(){
-    try { sessionStorage.setItem("trovamasto-hint-swipe", "1"); } catch(e) {}
+  const configs = [
+    {wrap:"#swipe-suggerimenti", riga:"#suggerimenti-hero", chiave:"trovamasto-hint-swipe"},
+    {wrap:"#swipe-suggerimenti-masti", riga:"#suggerimenti-masti", chiave:"trovamasto-hint-swipe-masti"}
+  ];
+  const hints = [];
+  let attivo = null;   // hint con pill visibile/nudge in corso
+  function provaAvvio(){
+    if (attivo) return;
+    const prossimo = hints.find(h => h.inVista && !h.fermato && mobile() && h.scorrevole());
+    if (prossimo) prossimo.avvia();
   }
-  function ferma(marca){
-    if (fermato && marca) { wrap.classList.remove("hint-attivo"); return; }
-    fermato = true;
-    cancelAnimationFrame(raf); clearTimeout(timer); animando = false;
-    riga.classList.remove("nudge");
-    wrap.classList.remove("hint-attivo");
-    if (marca) segnaVisto();
-  }
-  ["pointerdown","touchstart","wheel"].forEach(ev =>
-    riga.addEventListener(ev, () => ferma(true), {passive:true}));
-  riga.addEventListener("scroll", () => {
-    if (!animando && riga.scrollLeft > 4) ferma(true);
-  }, {passive:true});
-  function nudge(volte){
-    if (fermato || volte <= 0 || !mobile() || ridotto) { if (!ridotto) ferma(true); return; }
-    animando = true;
-    riga.classList.add("nudge");   // lo snap annullerebbe il piccolo scroll programmato
-    const partenza = riga.scrollLeft, meta = partenza + 34, durata = 620, t0 = performance.now();
-    (function passo(t){
-      if (fermato) return;
-      const p = Math.min(1, (t - t0) / durata);
-      const e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;   // easeInOut
-      riga.scrollLeft = partenza + (meta - partenza) * (p < .5 ? e*2 : 2 - e*2) / 1;
-      if (p < 1) { raf = requestAnimationFrame(passo); return; }
-      riga.scrollLeft = partenza; animando = false;
+  configs.forEach(cfg => {
+    const wrap = $(cfg.wrap), riga = $(cfg.riga);
+    if (!wrap || !riga) return;
+    let visto = false;
+    try { visto = sessionStorage.getItem(cfg.chiave) === "1"; } catch(e) {}
+    const h = {wrap, riga, inVista:false, fermato:visto, animando:false, raf:0, timer:0,
+               scorrevole:() => riga.scrollWidth > riga.clientWidth + 4};
+    function segnaVisto(){ try { sessionStorage.setItem(cfg.chiave, "1"); } catch(e) {} }
+    h.ferma = marca => {
+      const eraAttivo = attivo === h;
+      h.fermato = true;
+      cancelAnimationFrame(h.raf); clearTimeout(h.timer); h.animando = false;
       riga.classList.remove("nudge");
-      timer = setTimeout(() => nudge(volte - 1), 650);
-    })(t0);
+      wrap.classList.remove("hint-attivo");
+      if (marca) segnaVisto();
+      if (eraAttivo) { attivo = null; provaAvvio(); }
+    };
+    ["pointerdown","touchstart","wheel"].forEach(ev =>
+      riga.addEventListener(ev, () => { if (!h.fermato) h.ferma(true); }, {passive:true}));
+    riga.addEventListener("scroll", () => {
+      if (!h.animando && riga.scrollLeft > 4 && !h.fermato) h.ferma(true);
+    }, {passive:true});
+    function nudge(volte){
+      if (h.fermato || volte <= 0 || !mobile() || ridotto) { if (!ridotto && !h.fermato) h.ferma(true); return; }
+      h.animando = true;
+      riga.classList.add("nudge");   // lo snap annullerebbe il piccolo scroll programmato
+      const partenza = riga.scrollLeft, meta = partenza + 34, durata = 620, t0 = performance.now();
+      (function passo(t){
+        if (h.fermato) return;
+        const p = Math.min(1, (t - t0) / durata);
+        const e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;   // easeInOut
+        riga.scrollLeft = partenza + (meta - partenza) * (p < .5 ? e*2 : 2 - e*2) / 1;
+        if (p < 1) { h.raf = requestAnimationFrame(passo); return; }
+        riga.scrollLeft = partenza; h.animando = false;
+        riga.classList.remove("nudge");
+        h.timer = setTimeout(() => nudge(volte - 1), 650);
+      })(t0);
+    }
+    h.avvia = () => {
+      if (h.fermato || attivo || !mobile() || !h.scorrevole()) return;
+      attivo = h;
+      wrap.classList.add("hint-attivo");
+      if (ridotto) return;               // freccia statica, niente nudge
+      h.timer = setTimeout(() => nudge(3), 700);
+    };
+    hints.push(h);
+  });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        const h = hints.find(x => x.wrap === en.target);
+        if (!h) return;
+        h.inVista = en.isIntersecting;
+        /* Se l'hint attivo esce di vista (cambio schermata) libera il turno:
+           la pill resta ma fuori schermo, l'altro hint può partire. */
+        if (!en.isIntersecting && attivo === h && !h.animando) { attivo = null; }
+      });
+      provaAvvio();
+    }, {threshold:.35});
+    hints.forEach(h => io.observe(h.wrap));
+  } else {
+    hints.forEach(h => { h.inVista = true; });
+    provaAvvio();
   }
-  function avvia(){
-    if (fermato || !mobile() || !scorrevole()) return;
-    wrap.classList.add("hint-attivo");
-    if (ridotto) return;               // freccia statica, niente nudge
-    timer = setTimeout(() => nudge(3), 700);
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(avvia);
-  else avvia();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(provaAvvio);
 })();
 
 /* ---------- Avvio ---------- */
