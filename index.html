@@ -1,0 +1,2973 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>trovaMasto.app — Una mano tira l'altra, da Vico a Massa</title>
+<meta name="description" content="Demo interattiva di trovaMasto.app: aiuto tra vicini con le Stelle e Masti professionisti verificati in Penisola Sorrentina, da Vico Equense a Massa Lubrense.">
+<meta name="theme-color" content="#0F4C81">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blu:#0F4C81; --blu-scuro:#0A3559; --blu-testo:#123A5C;
+  --giallo:#F4A900; --giallo-scuro:#D98E00;
+  --calce:#FAF9F6; --maiolica:#E6F0F8; --maiolica-2:#D3E5F2;
+  --inchiostro:#1D2B38; --grigio:#5C6B78; --linea:#DCE6EE;
+  --verde:#1E8E5A; --rosso:#C0392B; --raggio:18px;
+  --ombra:0 10px 28px rgba(15,76,129,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-size:17px;
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--inchiostro); background:var(--maiolica);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(244,169,0,.20) 0 90px, transparent 91px),
+    radial-gradient(circle at 88% 82%, rgba(15,76,129,.16) 0 130px, transparent 131px),
+    linear-gradient(160deg,#F3EFE3 0%, var(--maiolica) 55%, #CBE0F0 100%);
+  min-height:100dvh;
+}
+h1,h2,h3,.titolo{font-family:"Outfit","Plus Jakarta Sans",system-ui,sans-serif;color:var(--blu-testo);line-height:1.15;overflow-wrap:break-word;hyphens:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--giallo);outline-offset:2px;border-radius:8px}
+
+/* ---------- Palco desktop / simulatore ---------- */
+.stage{display:flex;align-items:center;justify-content:center;gap:56px;min-height:100dvh;padding:0}
+.side{display:none;max-width:420px}
+.side img{width:300px;border-radius:24px;box-shadow:var(--ombra)}
+.side h2{font-size:2.2rem;margin:22px 0 10px}
+.side p{color:var(--blu-testo);font-size:1.05rem;line-height:1.55}
+.side .pill{display:inline-block;margin-top:16px;background:var(--blu);color:#fff;font-weight:700;
+  padding:8px 14px;border-radius:999px;font-size:.85rem}
+@media(min-width:980px){
+  .stage{padding:28px}
+  .side{display:block}
+  .phone{border-radius:38px;border:10px solid #10283D;height:min(880px,calc(100dvh - 110px))}
+}
+.phone{
+  position:relative;width:min(430px,100vw);height:100dvh;background:var(--calce);
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(10,53,89,.35);
+}
+
+/* ---------- Header ---------- */
+header.appbar{
+  background:linear-gradient(135deg,var(--blu) 0%,var(--blu-scuro) 100%);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 12px;flex:0 0 auto;position:relative;z-index:5;
+}
+.appbar-row{display:flex;align-items:center;gap:10px}
+.mascotte-thumb{width:46px;height:46px;object-fit:cover;object-position:top;background:#fff;
+  border-radius:14px;border:2px solid rgba(255,255,255,.65);flex:0 0 auto}
+.wordmark{font-family:"Outfit",sans-serif;font-weight:800;font-size:1.28rem;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.wordmark b{color:var(--giallo);font-weight:800}
+.wordmark small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:.68rem;
+  letter-spacing:.04em;color:#CBE0F0;white-space:nowrap}
+.stelle-pill{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--giallo);color:#3A2A00;
+  font-weight:800;padding:9px 13px;border-radius:999px;font-size:.92rem;white-space:nowrap;min-height:44px}
+.stelle-pill svg{width:17px;height:17px;flex:0 0 auto}
+.maiolica-strip{height:10px;flex:0 0 auto;
+  background:
+    radial-gradient(circle at 8px 5px, var(--giallo) 2.6px, transparent 3.2px),
+    radial-gradient(circle at 24px 5px, var(--blu) 2.6px, transparent 3.2px),
+    linear-gradient(90deg,var(--maiolica-2),#fff,var(--maiolica-2));
+  background-size:32px 10px,32px 10px,100% 100%;border-bottom:1px solid var(--linea)}
+
+/* ---------- Area scorrevole e schermate ---------- */
+main{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen{display:none;padding:16px 16px 26px;animation:entra .22s ease}
+.screen.attiva{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen{animation:none}}
+
+.demo-note{display:flex;gap:8px;align-items:flex-start;background:#FFF4D6;border:1px solid #F0D488;
+  color:#5C4500;border-radius:14px;padding:11px 13px;font-size:.9rem;line-height:1.45;margin-bottom:14px}
+.demo-note b{white-space:nowrap}
+
+.zona-row{display:flex;align-items:center;gap:8px;background:var(--maiolica);border:1px solid var(--linea);
+  border-radius:999px;padding:6px 6px 6px 14px;margin-bottom:14px}
+.zona-row svg{width:18px;height:18px;color:var(--blu);flex:0 0 auto}
+.zona-row label{font-weight:700;color:var(--blu-testo);font-size:.86rem;white-space:nowrap}
+.zona-row select{margin-left:auto;border:0;background:#fff;border-radius:999px;padding:9px 10px;
+  font-weight:700;color:var(--blu-testo);max-width:58%;min-height:40px}
+h1.schermata{font-size:1.65rem;margin:2px 0 4px}
+.sottotitolo{color:#43566A;font-size:1.02rem;line-height:1.5;margin-bottom:14px}
+.slogan{font-family:"Outfit",sans-serif;font-weight:700;color:var(--blu);font-size:1.02rem;margin-bottom:12px}
+
+/* Switch segmentato */
+.switch{display:grid;grid-template-columns:1fr 1fr;background:var(--maiolica);border:1px solid var(--linea);
+  border-radius:16px;padding:4px;gap:4px;margin-bottom:16px}
+.switch button{padding:13px 6px;border-radius:12px;font-weight:800;color:var(--blu-testo);min-height:54px;font-size:1rem}
+.switch button[aria-pressed="true"]{background:var(--blu);color:#fff;box-shadow:0 4px 12px rgba(15,76,129,.3)}
+
+/* Card */
+.card{background:#fff;border:1px solid var(--linea);border-radius:var(--raggio);padding:14px;
+  box-shadow:0 4px 14px rgba(15,76,129,.06);margin-bottom:11px}
+.card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.comune{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--blu-testo);font-size:.88rem}
+.comune svg{width:15px;height:15px;color:var(--blu)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:800;
+  padding:5px 10px;border-radius:999px;background:var(--maiolica);color:var(--blu-testo)}
+.badge.stelle{background:var(--giallo);color:#3A2A00;margin-left:auto}
+.badge.verde{background:#E2F3E9;color:var(--verde)}
+.badge.tuo{background:var(--blu);color:#fff;margin-left:auto}
+.card h3{font-size:1.13rem;line-height:1.25;margin-bottom:4px;overflow-wrap:break-word}
+.card p{font-size:.98rem;line-height:1.45;color:#2C4055;overflow-wrap:break-word}
+.meta{color:#43566A;font-size:.92rem;margin-top:9px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;
+  border-radius:999px;font-weight:800;font-size:1.05rem;padding:14px 18px;text-align:center;
+  transition:transform .12s ease, filter .12s ease}
+.cta:active{transform:scale(.985)}
+.cta.gialla{background:var(--giallo);color:#3A2A00;box-shadow:0 6px 16px rgba(244,169,0,.35)}
+.cta.blu{background:var(--blu);color:#fff}
+.cta.chiara{background:var(--maiolica);color:var(--blu-testo);border:1px solid var(--linea)}
+.cta[disabled]{opacity:.55;cursor:default;box-shadow:none}
+.card .cta{margin-top:13px}
+.vuoto{text-align:center;color:var(--grigio);padding:28px 12px;line-height:1.5}
+.vuoto img{width:110px;margin:0 auto 10px;border-radius:18px}
+
+/* Masti */
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:12px 18px;border-radius:999px;background:var(--maiolica);
+  color:var(--blu-testo);font-weight:800;min-height:50px;border:1px solid var(--linea);font-size:.98rem}
+.chip[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.contatore{color:#43566A;font-weight:700;font-size:1rem;line-height:1.45;margin-bottom:12px}
+.masto-head{display:flex;gap:13px;align-items:flex-start}
+.avatar{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--blu),var(--blu-scuro));color:#fff;
+  font-family:"Outfit",sans-serif;font-weight:800;font-size:1.15rem;border:3px solid var(--maiolica-2);position:relative}
+.avatar::after{content:"";position:absolute;right:-2px;bottom:-2px;width:19px;height:19px;border-radius:50%;
+  background:var(--giallo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233A2A00'%3E%3Cpath d='M21.7 18.3l-6.4-6.4a6 6 0 0 0-7.6-7.6l3.6 3.6-2.8 2.8L4.9 7.1a6 6 0 0 0 7.6 7.6l6.4 6.4a1.8 1.8 0 0 0 2.8-2.8z'/%3E%3C/svg%3E") center/11px no-repeat;
+  border:2px solid #fff}
+.masto-head .info{min-width:0;flex:1}
+.masto-head h3{font-size:1.16rem;line-height:1.25}
+.categoria{color:#33465A;font-weight:600;margin:2px 0 5px;line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px}
+.rating{font-weight:800;color:var(--blu-testo)}
+.rating .stelle-icone{color:var(--giallo-scuro);letter-spacing:1px}
+.rating span{color:var(--grigio);font-weight:600}
+.servizi{margin-top:10px}
+
+/* Form */
+.campo{margin-bottom:15px}
+.campo label{display:block;font-weight:800;color:var(--blu-testo);margin-bottom:7px}
+.campo input[type="text"],.campo select,.campo textarea{
+  width:100%;border:1.5px solid var(--linea);border-radius:14px;background:#fff;
+  padding:14px 15px;min-height:56px;line-height:1.45;font-size:1.05rem}
+.campo textarea{min-height:92px;resize:vertical}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:3px solid rgba(244,169,0,.55);border-color:var(--giallo)}
+.aiuto{color:var(--grigio);font-size:.85rem;line-height:1.45;margin-top:7px}
+.errore{color:var(--rosso);font-weight:700;font-size:.88rem;margin-top:7px;display:none}
+.stelle-scelta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stelle-scelta button{padding:12px 2px;border-radius:999px;background:var(--maiolica);
+  color:var(--blu-testo);font-weight:800;min-height:50px;border:1.5px solid var(--linea);font-size:.9rem}
+.stelle-scelta button[aria-pressed="true"]{background:var(--giallo);color:#3A2A00;border-color:var(--giallo-scuro)}
+.upload{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--maiolica-2);
+  border-radius:16px;padding:20px 12px;color:var(--blu-testo);font-weight:800;background:#fff;text-align:center;cursor:pointer}
+.upload small{color:var(--grigio);font-weight:600;overflow-wrap:break-word}
+.upload img{max-height:150px;border-radius:12px}
+.upload input{position:absolute;opacity:0;width:1px;height:1px}
+.saldo-riga{display:flex;justify-content:space-between;gap:10px;background:var(--maiolica);
+  border-radius:14px;padding:12px 14px;font-weight:700;color:var(--blu-testo);margin-bottom:15px;line-height:1.4}
+
+/* Chat */
+.chat-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.chat-head .avatar{width:52px;height:52px;font-size:1rem}
+.chat-head h2{font-size:1.18rem}
+.chat-head p{color:var(--grigio);font-size:.87rem;font-weight:600}
+.indietro{width:44px;height:44px;border-radius:50%;background:var(--maiolica);display:grid;place-items:center;flex:0 0 auto}
+.indietro svg{width:20px;height:20px;color:var(--blu)}
+.banner-protetta{display:flex;align-items:center;flex-wrap:wrap;gap:9px;background:var(--maiolica);border:1px solid var(--linea);
+  border-radius:14px;padding:12px 14px;font-size:.95rem;line-height:1.45;margin-bottom:14px}
+.banner-protetta svg{width:20px;height:20px;color:var(--blu);flex:0 0 auto}
+.banner-protetta>span{flex:1 1 210px;min-width:0}
+.banner-protetta button{margin-left:auto;color:var(--blu);font-weight:800;text-decoration:underline;
+  white-space:nowrap;min-height:48px;padding:0 2px;font-size:.98rem}
+.messaggi{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.bolla{max-width:86%;padding:12px 15px;border-radius:18px;font-size:1.02rem;line-height:1.5;overflow-wrap:break-word}
+.bolla.loro{background:var(--maiolica);border-bottom-left-radius:6px;align-self:flex-start}
+.bolla.mia{background:var(--blu);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.ora{font-size:.74rem;color:var(--grigio);margin:0 6px 8px}
+.ora.mia{align-self:flex-end}
+.azioni-chat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.composer{display:flex;gap:9px;align-items:flex-end}
+.composer textarea{flex:1;border:1.5px solid var(--linea);border-radius:22px;background:#fff;
+  padding:13px 16px;min-height:52px;max-height:110px;resize:none;line-height:1.4;min-width:0}
+.invia{width:52px;height:52px;border-radius:50%;background:var(--blu);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.invia svg{width:22px;height:22px}
+
+/* Recensione / segnalazione */
+.voto{display:flex;justify-content:center;gap:4px;margin:10px 0 4px}
+.voto button{font-size:2.5rem;line-height:1;color:#D8E2EC;padding:6px 4px;min-width:48px;min-height:56px}
+.voto button.piena{color:var(--giallo)}
+.voto-etichetta{text-align:center;font-weight:800;color:var(--blu-testo);margin-bottom:16px}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tag{padding:11px 15px;border-radius:999px;background:var(--maiolica);color:var(--blu-testo);
+  font-weight:800;min-height:46px;border:1.5px solid var(--linea)}
+.tag[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.conta-caratteri{text-align:right;color:var(--grigio);font-size:.8rem;margin-top:5px}
+.radio-card{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid var(--linea);
+  border-radius:15px;padding:15px;margin-bottom:10px;font-weight:700;line-height:1.4;cursor:pointer;min-height:56px}
+.radio-card input{width:21px;height:21px;accent-color:var(--blu);flex:0 0 auto}
+.radio-card:has(input:checked){border-color:var(--blu);background:var(--maiolica)}
+.successo{text-align:center;padding:26px 16px}
+.successo .cerchio{width:74px;height:74px;border-radius:50%;background:#E2F3E9;color:var(--verde);
+  display:grid;place-items:center;margin:0 auto 14px}
+.successo .cerchio svg{width:36px;height:36px}
+.successo h2{font-size:1.4rem;margin-bottom:8px}
+.successo p{color:#33465A;line-height:1.55;margin-bottom:16px}
+
+/* Profilo */
+.profilo-head{display:flex;gap:13px;align-items:center;margin-bottom:16px}
+.profilo-head .avatar{width:64px;height:64px}
+.profilo-head .avatar::after{display:none}
+.profilo-head h2{font-size:1.28rem}
+.saldo-card{background:linear-gradient(135deg,var(--maiolica),#fff);border:1px solid var(--maiolica-2)}
+.saldo-card .grande{font-family:"Outfit",sans-serif;font-size:1.7rem;font-weight:800;color:var(--blu-testo)}
+.saldo-flex{display:flex;gap:14px;align-items:center}
+.stella-grande{width:58px;height:58px;flex:0 0 auto;color:var(--giallo)}
+.passi{list-style:none}
+.passi li{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid var(--linea);line-height:1.5}
+.passi li:last-child{border-bottom:0;padding-bottom:2px}
+.passi .num{width:34px;height:34px;border-radius:50%;background:var(--giallo);color:#3A2A00;
+  font-family:"Outfit",sans-serif;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+.logo-intero{width:min(260px,80%);margin:8px auto 4px;border-radius:18px}
+.link-reset{display:block;margin:14px auto 0;color:var(--grigio);font-weight:700;text-decoration:underline;
+  min-height:44px;padding:8px}
+
+/* Bottom navigation */
+nav.bottom{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;
+  border-top:1px solid var(--linea);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5;
+  box-shadow:0 -6px 20px rgba(15,76,129,.08)}
+nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;
+  border-radius:14px;color:#43566A;font-weight:800;font-size:.86rem;min-height:62px;position:relative}
+nav.bottom svg{width:26px;height:26px}
+nav.bottom button[aria-current="page"]{color:var(--blu)}
+nav.bottom button[aria-current="page"]::before{content:"";position:absolute;top:-7px;width:44px;height:4px;
+  border-radius:0 0 6px 6px;background:var(--giallo)}
+
+/* Toast */
+.toast{position:absolute;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:20;background:var(--blu-scuro);color:#fff;
+  border-radius:16px;padding:14px 16px;font-weight:700;line-height:1.45;box-shadow:var(--ombra);
+  opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease}
+.toast.mostra{opacity:1;transform:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Ricerca, filtri zona, dettagli (idee da Stitch, adattate al brief) */
+.ricerca{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--linea);
+  border-radius:999px;padding:4px 4px 4px 16px;margin-bottom:12px}
+.ricerca svg{width:21px;height:21px;color:var(--blu);flex:0 0 auto}
+.ricerca input{flex:1;min-width:0;border:0;background:none;min-height:50px;font-size:1.05rem;color:var(--inchiostro)}
+.ricerca input:focus{outline:none}
+.ricerca input[type="search"]::-webkit-search-cancel-button{display:none}
+.ricerca:focus-within{outline:3px solid rgba(244,169,0,.55);border-color:var(--giallo)}
+.ricerca .pulisci{width:46px;height:46px;border-radius:50%;background:var(--maiolica);color:var(--blu-testo);
+  font-weight:800;font-size:1.1rem;flex:0 0 auto}
+.etichetta-filtri{font-weight:800;color:var(--blu-testo);margin:2px 0 8px}
+.chip-row.wrap{flex-wrap:wrap;overflow:visible;padding-bottom:10px}
+.chip-row.wrap .chip{padding:11px 15px}
+.toggle-verificati{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;
+  border:1.5px solid var(--linea);border-radius:16px;padding:13px 15px;margin-bottom:12px;min-height:60px}
+.toggle-verificati .testo{flex:1;line-height:1.4}
+.toggle-verificati b{color:var(--blu-testo)}
+.toggle-verificati small{display:block;color:#43566A;font-size:.9rem;margin-top:2px}
+.toggle-verificati .interruttore{width:56px;height:32px;border-radius:999px;background:var(--maiolica-2);
+  position:relative;flex:0 0 auto;transition:background .15s ease}
+.toggle-verificati .interruttore::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;
+  border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(15,76,129,.35);transition:left .15s ease}
+.toggle-verificati[aria-pressed="true"]{border-color:var(--blu);background:var(--maiolica)}
+.toggle-verificati[aria-pressed="true"] .interruttore{background:var(--blu)}
+.toggle-verificati[aria-pressed="true"] .interruttore::after{left:28px}
+.badge.in-verifica{background:#FFF0D2;color:#7A5200}
+.azioni-doppie{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.azioni-doppie .cta{margin-top:0;padding:13px 8px}
+.card-cliccabile{cursor:pointer}
+.titolo-card{display:block;text-align:left;width:100%}
+.titolo-card h3{margin-bottom:5px}
+.vuoto .cta{width:auto;margin:14px auto 0;padding-left:24px;padding-right:24px}
+.dettaglio-hero{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.dettaglio-hero .avatar{width:72px;height:72px;font-size:1.4rem}
+.dettaglio-hero h2{font-size:1.45rem}
+.info-righe{list-style:none}
+.info-righe li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;
+  border-bottom:1px solid var(--linea);line-height:1.45}
+.info-righe li:last-child{border-bottom:0}
+.info-righe b{color:var(--blu-testo);flex:0 0 auto}
+.info-righe span{text-align:right;overflow-wrap:break-word}
+.recensione-esempio{padding:13px 0;border-bottom:1px solid var(--linea);line-height:1.5}
+.recensione-esempio:last-child{border-bottom:0;padding-bottom:2px}
+.recensione-esempio .chi{font-weight:800;color:var(--blu-testo)}
+.recensione-esempio .stelle-icone{color:var(--giallo-scuro)}
+.faq details{border-bottom:1px solid var(--linea);padding:4px 0}
+.faq details:last-child{border-bottom:0}
+.faq summary{font-weight:800;color:var(--blu-testo);cursor:pointer;padding:12px 2px;line-height:1.4;min-height:48px}
+.faq p{padding:0 2px 13px;line-height:1.55;color:#2C4055}
+
+/* ---------- Scoperta rapida, accordo, agenda ---------- */
+.hero-scoperta{background:linear-gradient(140deg,var(--blu) 0%,var(--blu-scuro) 100%);color:#fff;
+  border-radius:24px;padding:15px 15px 13px;margin-bottom:12px;box-shadow:var(--ombra);position:relative;overflow:hidden}
+.hero-scoperta::after{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;
+  background:radial-gradient(circle,rgba(244,169,0,.5),rgba(244,169,0,0) 70%)}
+.hero-scoperta h1{color:#fff;font-size:1.55rem;margin-bottom:3px;position:relative;z-index:1}
+.hero-scoperta .hero-sub{color:#D7E8F5;line-height:1.4;margin-bottom:11px;font-size:.98rem;position:relative;z-index:1}
+.hero-scoperta .ricerca{margin-bottom:12px;position:relative;z-index:1;border-color:transparent;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.suggerimenti{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.suggerimenti button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);
+  border-radius:999px;padding:8px 13px;font-weight:800;min-height:44px;font-size:.93rem}
+.suggerimenti button:active{background:var(--giallo);color:#3A2A00}
+.scorciatoie{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.scorciatoia{background:#fff;border:1.5px solid var(--linea);border-radius:18px;padding:13px 4px 11px;
+  display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:800;color:var(--blu-testo);
+  font-size:.86rem;line-height:1.2;min-height:84px;box-shadow:0 4px 12px rgba(15,76,129,.05);
+  transition:transform .12s ease,border-color .12s ease}
+.scorciatoia:active{transform:scale(.96)}
+.scorciatoia .icona{width:42px;height:42px;border-radius:15px;background:var(--maiolica);display:grid;place-items:center}
+.scorciatoia .icona svg{width:26px;height:26px;color:var(--blu)}
+.scorciatoia[aria-pressed="true"]{border-color:var(--giallo-scuro);background:#FFF6DE}
+.scorciatoia[aria-pressed="true"] .icona{background:var(--giallo)}
+.riga-rapida{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.pillola-posizione{display:inline-flex;align-items:center;gap:7px;background:var(--blu);color:#fff;
+  border-radius:999px;padding:11px 15px;font-weight:800;min-height:50px;font-size:.98rem}
+.pillola-posizione svg{width:18px;height:18px}
+.pillola-posizione small{font-weight:600;color:#CBE0F0}
+.toggle-rapido{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--linea);
+  border-radius:999px;padding:9px 14px 9px 10px;font-weight:800;color:var(--blu-testo);min-height:50px;font-size:.95rem}
+.toggle-rapido .interruttore{width:46px;height:27px;border-radius:999px;background:var(--maiolica-2);position:relative;flex:0 0 auto}
+.toggle-rapido .interruttore::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(15,76,129,.35);transition:left .15s ease}
+.toggle-rapido[aria-pressed="true"]{border-color:var(--blu);background:var(--maiolica)}
+.toggle-rapido[aria-pressed="true"] .interruttore{background:var(--verde)}
+.toggle-rapido[aria-pressed="true"] .interruttore::after{left:22px}
+.meta-rapida{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.meta-chip{display:inline-flex;align-items:center;gap:5px;background:var(--maiolica);color:var(--blu-testo);
+  border-radius:999px;padding:6px 11px;font-size:.86rem;font-weight:800}
+.meta-chip.libero{background:#E2F3E9;color:#14663D}
+.meta-chip .punto{width:9px;height:9px;border-radius:50%;background:var(--verde);flex:0 0 auto}
+.risultati-titolo{font-size:1.2rem;margin:4px 0 3px}
+.switch.compatto button{min-height:50px;padding:11px 6px}
+/* Foglio scelta comune */
+.velo{position:absolute;inset:0;background:rgba(10,53,89,.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.velo.aperta{opacity:1;pointer-events:auto}
+.foglio{position:absolute;left:0;right:0;bottom:0;z-index:31;background:#fff;border-radius:26px 26px 0 0;
+  padding:12px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;
+  box-shadow:0 -14px 40px rgba(10,53,89,.3);max-height:86%;overflow-y:auto}
+.foglio.aperta{transform:none}
+.foglio .maniglia{width:52px;height:5px;border-radius:99px;background:var(--maiolica-2);margin:0 auto 14px}
+.foglio h2{font-size:1.35rem;margin-bottom:4px}
+.foglio .foglio-sub{color:#43566A;line-height:1.5;margin-bottom:14px}
+.opzione-comune{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--calce);
+  border:1.5px solid var(--linea);border-radius:16px;padding:14px 15px;margin-bottom:9px;min-height:62px}
+.opzione-comune b{color:var(--blu-testo);font-size:1.05rem}
+.opzione-comune small{display:block;color:#43566A;margin-top:2px}
+.opzione-comune .spunta{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--maiolica);
+  color:transparent;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+.opzione-comune[aria-pressed="true"]{border-color:var(--blu);background:var(--maiolica)}
+.opzione-comune[aria-pressed="true"] .spunta{background:var(--blu);color:#fff}
+/* Step accordo in chat */
+.step-accordo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.step-accordo li{list-style:none;text-align:center;font-size:.76rem;font-weight:800;color:#7A8B9B;line-height:1.25}
+.step-accordo .bollo{width:34px;height:34px;border-radius:50%;background:var(--maiolica);color:var(--blu-testo);
+  display:grid;place-items:center;margin:0 auto 5px;font-family:"Outfit",sans-serif;border:2px solid var(--linea)}
+.step-accordo li.fatto{color:var(--verde)}
+.step-accordo li.fatto .bollo{background:#E2F3E9;border-color:var(--verde);color:var(--verde)}
+.step-accordo li.ora{color:var(--blu-testo)}
+.step-accordo li.ora .bollo{background:var(--giallo);border-color:var(--giallo-scuro);color:#3A2A00}
+.accordo-card{border:2px solid var(--giallo);background:#FFFDF4}
+.accordo-card h2{font-size:1.3rem;margin-bottom:4px}
+.accordo-card .accordo-sub{color:#43566A;line-height:1.5;margin-bottom:13px}
+.griglia-giorni{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:13px}
+.griglia-giorni button,.griglia-orari button{border:1.5px solid var(--linea);background:#fff;border-radius:14px;
+  padding:10px 2px;font-weight:800;color:var(--blu-testo);min-height:56px;line-height:1.25;font-size:.92rem}
+.griglia-giorni button small{display:block;font-weight:600;color:#43566A;font-size:.78rem}
+.griglia-giorni button[aria-pressed="true"],.griglia-orari button[aria-pressed="true"]{
+  background:var(--blu);color:#fff;border-color:var(--blu)}
+.griglia-giorni button[aria-pressed="true"] small{color:#CBE0F0}
+.griglia-orari{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:13px}
+.griglia-orari.tre{grid-template-columns:repeat(3,1fr)}
+.avviso-conflitto{display:none;background:#FDECEA;border:1.5px solid #F0B8B2;color:#7C211A;border-radius:14px;
+  padding:12px 14px;line-height:1.5;margin-bottom:12px;font-weight:600}
+.avviso-conflitto.mostra{display:block}
+.avviso-conflitto .liberi{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.avviso-conflitto .liberi button{background:#fff;border:1.5px solid var(--verde);color:#14663D;border-radius:999px;
+  padding:9px 13px;font-weight:800;min-height:46px}
+.msg-sistema{align-self:center;background:var(--maiolica);color:var(--blu-testo);border-radius:999px;
+  padding:8px 14px;font-size:.88rem;font-weight:700;text-align:center;line-height:1.4;margin:6px 0 10px;max-width:94%}
+.proposta-card{align-self:stretch;background:#fff;border:2px solid var(--giallo);border-radius:18px;
+  padding:15px;margin:4px 0 12px;box-shadow:0 6px 16px rgba(244,169,0,.18)}
+.proposta-card.confermata{border-color:var(--verde);background:#F2FBF5}
+.proposta-card h3{font-size:1.12rem;margin-bottom:5px}
+.proposta-card p{line-height:1.5;color:#2C4055}
+.proposta-card .azioni-doppie{margin-top:12px}
+/* Agenda */
+.agenda-giorno{font-size:1.08rem;margin:18px 0 10px;display:flex;align-items:center;gap:9px}
+.agenda-giorno::after{content:"";flex:1;height:1px;background:var(--linea)}
+.appuntamento{display:flex;gap:13px;width:100%;text-align:left;align-items:flex-start}
+.appuntamento .quando{flex:0 0 58px;text-align:center;background:var(--maiolica);border-radius:14px;padding:10px 2px}
+.appuntamento .quando b{display:block;font-family:"Outfit",sans-serif;font-size:1.08rem;color:var(--blu-testo)}
+.appuntamento .quando small{color:#43566A;font-weight:700}
+.appuntamento .corpo{flex:1;min-width:0}
+.appuntamento h3{font-size:1.05rem;line-height:1.3;margin:3px 0 4px;overflow-wrap:break-word}
+.badge.ruolo-dai{background:#FFF0D2;color:#7A5200;margin-left:0}
+.badge.ruolo-ricevi{background:#E2F3E9;color:#14663D;margin-left:0}
+.badge.stato-attesa{background:var(--maiolica);color:var(--blu-testo)}
+.badge.stato-fatto{background:#E2F3E9;color:var(--verde)}
+nav.bottom{grid-template-columns:repeat(5,1fr)}
+nav.bottom button{font-size:.78rem}
+nav.bottom button.centrale{color:var(--blu-testo)}
+nav.bottom button.centrale .plus{width:52px;height:52px;border-radius:50%;background:var(--giallo);
+  display:grid;place-items:center;margin-top:-24px;border:4px solid #fff;box-shadow:0 8px 18px rgba(244,169,0,.45)}
+nav.bottom button.centrale .plus svg{width:26px;height:26px;color:#3A2A00}
+nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px);background:var(--rosso);color:#fff;
+  border-radius:999px;min-width:21px;height:21px;font-size:.72rem;display:grid;place-items:center;padding:0 5px}
+@media(prefers-reduced-motion:reduce){.foglio,.velo,.scorciatoia,.cta{transition:none}}
+/* ---------- Catalogo lavoretti ---------- */
+.macro-griglia{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.macro-card{background:#fff;border:1.5px solid var(--linea);border-radius:18px;padding:14px;text-align:left;
+  min-height:104px;box-shadow:0 4px 12px rgba(15,76,129,.05);transition:transform .12s ease,border-color .12s ease}
+.macro-card:active{transform:scale(.98)}
+.macro-card[aria-pressed="true"]{border-color:var(--giallo-scuro);background:#FFF6DE}
+.macro-card .macro-icona{font-size:1.7rem;line-height:1}
+.macro-card b{display:block;font-family:"Outfit",sans-serif;color:var(--blu-testo);font-size:1rem;margin:6px 0 3px;line-height:1.25;overflow-wrap:break-word}
+.macro-card small{display:block;color:#43566A;line-height:1.4;font-size:.88rem}
+.macro-card .macro-conta{display:inline-block;margin-top:8px;background:var(--maiolica);color:var(--blu-testo);
+  font-weight:800;border-radius:999px;padding:4px 10px;font-size:.8rem}
+.catalogo-titolo{font-size:1.18rem;line-height:1.25;margin:2px 0 2px}
+.gruppo-risultati{font-size:1.05rem;margin:14px 0 8px;display:flex;align-items:center;gap:9px}
+.gruppo-risultati::after{content:"";flex:1;height:1px;background:var(--linea)}
+.servizio-riga{display:flex;gap:11px;align-items:center;width:100%;text-align:left;background:#fff;
+  border:1.5px solid var(--linea);border-radius:16px;padding:11px 12px;margin-bottom:8px;min-height:72px}
+.servizio-riga:active{background:var(--maiolica)}
+.servizio-riga .serv-icona{width:44px;height:44px;border-radius:14px;background:var(--maiolica);
+  display:grid;place-items:center;font-size:1.3rem;flex:0 0 auto}
+.servizio-riga .serv-corpo{flex:1 1 auto;min-width:0}
+.servizio-riga b{display:block;color:var(--blu-testo);font-size:1.02rem;font-weight:700;line-height:1.28;
+  overflow-wrap:break-word;hyphens:none}
+.servizio-riga .serv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+  color:#43566A;font-size:.86rem;line-height:1.35;margin-top:3px}
+.servizio-riga .serv-meta .badge{font-size:.74rem;padding:3px 8px;white-space:nowrap}
+.servizio-riga .freccia{color:var(--blu);font-size:1.35rem;font-weight:800;flex:0 0 auto}
+.badge.tipo-vicino{background:#E2F3E9;color:#14663D}
+.badge.tipo-masto{background:var(--maiolica);color:var(--blu-testo)}
+.badge.tipo-tecnico{background:#E7E0FA;color:#4B2E83}
+.badge.tipo-abilitato{background:#FDECEA;color:#8C1D12}
+.categoria-riga{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;
+  border:1.5px solid var(--linea);border-radius:16px;padding:11px 12px;margin-bottom:8px;min-height:64px}
+.categoria-riga .serv-icona{width:44px;height:44px;border-radius:14px;background:var(--maiolica);
+  display:grid;place-items:center;font-size:1.3rem;flex:0 0 auto}
+.categoria-riga b{flex:1;min-width:0;color:var(--blu-testo);font-size:1rem;line-height:1.3;overflow-wrap:break-word;hyphens:none}
+.categoria-riga .conta,.categoria-riga .freccia{flex:0 0 auto}
+.categoria-riga .conta{background:var(--giallo);color:#3A2A00;font-weight:800;border-radius:999px;padding:4px 11px;font-size:.85rem}
+.avviso-sicurezza{display:flex;gap:10px;background:#FFF4D6;border:1.5px solid #F0D488;color:#5C4500;
+  border-radius:16px;padding:13px 14px;line-height:1.5;margin-bottom:14px;font-size:.98rem}
+.avviso-sicurezza.rosso{background:#FDECEA;border-color:#F0B8B2;color:#7C211A}
+.avviso-sicurezza .scudo{font-size:1.35rem;line-height:1.2;flex:0 0 auto}
+.esecutore-riga{display:flex;gap:11px;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px solid var(--linea);
+  border-radius:16px;padding:12px;margin-bottom:8px}
+.esecutore-riga .avatar{width:48px;height:48px;font-size:.95rem}
+.esecutore-riga .corpo{flex:1;min-width:0}
+.esecutore-riga b{color:var(--blu-testo);font-size:1rem;overflow-wrap:break-word}
+.esecutore-riga .badge{font-size:.74rem;padding:3px 8px}
+.esecutore-riga small{display:block;color:#43566A;font-size:.88rem;line-height:1.4;margin-top:3px}
+.esecutore-riga .cta{width:auto;min-height:48px;padding:10px 14px;flex:0 0 auto;margin-left:auto;font-size:.95rem}
+.tag-competenze{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tag-competenze span{background:var(--maiolica);color:var(--blu-testo);border-radius:999px;
+  padding:4px 10px;font-size:.8rem;font-weight:700}
+.banner-servizio{display:flex;gap:10px;background:var(--maiolica);border:1.5px solid var(--maiolica-2);
+  border-radius:16px;padding:13px 14px;line-height:1.5;margin-bottom:15px}
+.banner-servizio .serv-icona{font-size:1.5rem;line-height:1.2}
+@media(prefers-reduced-motion:reduce){.macro-card{transition:none}}
+
+/* ---------- Modalità 2 persone ---------- */
+.persona-bar{display:flex;align-items:center;gap:9px;margin-top:11px;background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:8px}
+.persona-bar .etichetta{font-size:.78rem;font-weight:800;line-height:1.25;color:#D7E8F5;flex:0 0 74px}
+.persona-scelta{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-width:0}
+.persona-scelta button{position:relative;border-radius:12px;padding:8px 6px;min-height:52px;color:#fff;
+  background:rgba(255,255,255,.12);font-weight:800;line-height:1.2;font-size:.95rem}
+.persona-scelta button small{display:block;font-size:.72rem;font-weight:700;color:#CBE0F0;margin-top:2px}
+.persona-scelta button[aria-pressed="true"]{background:var(--giallo);color:#3A2A00}
+.persona-scelta button[aria-pressed="true"] small{color:#6B4E00}
+.persona-scelta .punto-nonletti{position:absolute;top:6px;right:7px;min-width:20px;height:20px;border-radius:999px;
+  background:var(--rosso);color:#fff;font-size:.72rem;display:grid;place-items:center;padding:0 5px}
+.btn-inbox{position:relative;width:52px;height:52px;border-radius:16px;background:#fff;color:var(--blu);
+  display:grid;place-items:center;flex:0 0 auto}
+.btn-inbox svg{width:27px;height:27px}
+.btn-inbox .conta-nonletti{position:absolute;top:-6px;right:-6px;min-width:23px;height:23px;border-radius:999px;
+  background:var(--rosso);color:#fff;font-size:.78rem;font-weight:800;display:grid;place-items:center;padding:0 6px;border:2px solid #fff}
+.guida-passaggio{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FFF4D6;border:1.5px solid #F0D488;
+  color:#5C4500;border-radius:16px;padding:12px 14px;line-height:1.45;margin-bottom:12px;font-size:.96rem}
+.guida-passaggio span{flex:1 1 210px;min-width:0}
+.guida-passaggio button{background:var(--blu);color:#fff;border-radius:999px;padding:11px 15px;font-weight:800;min-height:48px}
+.notifica-riga,.conversazione-riga{display:flex;gap:11px;width:100%;text-align:left;align-items:flex-start;background:#fff;
+  border:1.5px solid var(--linea);border-radius:16px;padding:13px;margin-bottom:9px}
+.conversazione-riga.nonletta{border-color:var(--giallo-scuro);background:#FFFDF4}
+.conversazione-riga .corpo,.notifica-riga .corpo{flex:1;min-width:0}
+.conversazione-riga b,.notifica-riga b{color:var(--blu-testo);overflow-wrap:break-word}
+.conversazione-riga small,.notifica-riga small{display:block;color:#43566A;line-height:1.4;margin-top:3px;overflow-wrap:break-word}
+.conversazione-riga .badge-nonletti{min-width:24px;height:24px;border-radius:999px;background:var(--rosso);color:#fff;
+  font-weight:800;display:grid;place-items:center;padding:0 7px;flex:0 0 auto}
+.notifica-riga{background:var(--maiolica)}
+.ora .letto{color:var(--verde);font-weight:800}
+.badge.sei-tu{background:var(--giallo);color:#3A2A00}
+@media(max-width:390px){.persona-bar .etichetta{flex-basis:62px}.wordmark{font-size:1.14rem}.stelle-pill{padding:8px 10px}}
+[hidden]{display:none!important}
+
+.card.appuntamento{display:block}
+.riga-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.proposta-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.proposta-card .azioni-doppie{align-self:stretch;width:100%}
+.proposta-card .cta{align-self:stretch}
+.msg{display:flex;flex-direction:column;margin-bottom:8px}
+.msg.mia{align-items:flex-end}.msg.loro{align-items:flex-start}.msg.sistema{align-items:stretch}
+.msg.mia .bolla{background:var(--blu);color:#fff;border-bottom-right-radius:6px}
+.msg.loro .bolla{background:var(--maiolica);border-bottom-left-radius:6px}
+.msg.sistema .bolla{align-self:center;background:var(--maiolica);color:var(--blu-testo);
+  border-radius:16px;font-size:.9rem;font-weight:700;text-align:center;max-width:94%}
+.bolla .ora{display:block;margin:5px 0 0}
+.msg.mia .ora{color:#CBE0F0}
+.persona-bar .etichetta{flex-basis:56px}
+.persona-scelta button{font-size:.92rem;padding:8px 3px}
+.persona-scelta .punto-nonletti{top:4px;right:4px;min-width:18px;height:18px;font-size:.68rem}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side" aria-hidden="true">
+    <img src="assets/logo.webp" alt="">
+    <h2>Una mano tira l'altra, da Vico a Massa</h2>
+    <p>La community della Penisola Sorrentina: piccoli aiuti tra vicini con le Stelle
+       e Masti professionisti verificati per i lavori veri.</p>
+    <span class="pill">Demo interattiva · dati di esempio</span>
+  </aside>
+
+  <div class="phone" id="phone">
+    <header class="appbar">
+      <div class="appbar-row">
+        <img class="mascotte-thumb" src="assets/mascotte.webp" alt="Mascotte di trovaMasto.app">
+        <div class="wordmark">trova<b>Masto</b>.app
+          <small>Penisola Sorrentina</small>
+        </div>
+        <button class="stelle-pill" id="pill-stelle" type="button" aria-label="Vai al profilo, saldo Stelle">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+          <span id="pill-stelle-testo">12 Stelle</span>
+        </button>
+      </div>
+      <div class="persona-bar" aria-label="Modalità due persone">
+        <span class="etichetta">Stai usando come</span>
+        <div class="persona-scelta" role="group" aria-label="Scegli la persona attiva">
+          <button type="button" data-persona="marco" aria-pressed="true">Marco<small>vicino · Vico Equense</small></button>
+          <button type="button" data-persona="antonio" aria-pressed="false">Antonio<small>Masto falegname</small></button>
+        </div>
+        <button class="btn-inbox" id="apri-inbox" type="button" aria-label="Apri le conversazioni">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+          <span class="conta-nonletti" id="conta-nonletti" hidden></span>
+        </button>
+      </div>
+    </header>
+    <div class="maiolica-strip" aria-hidden="true"></div>
+
+    <main id="main">
+      <!-- ============ 1. BACHECA ============ -->
+      <section class="screen" id="screen-bacheca" aria-label="Bacheca di quartiere">
+        <div class="demo-note"><b>Demo a 2 persone</b><span>Stesso telefono, due ruoli veri: passa da Marco ad Antonio in alto per rispondere. Nella versione vera ognuno ha il suo account e il suo telefono.</span></div>
+        <div class="hero-scoperta">
+          <h1>Di cosa hai bisogno?</h1>
+          <p class="hero-sub">Una mano tira l'altra, da Vico a Massa. Cerca, tocca, accordati in chat e mettilo in agenda.</p>
+          <div class="ricerca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+            <label class="sr-only" for="cerca-bacheca">Cerca un aiuto o un Masto</label>
+            <input type="search" id="cerca-bacheca" placeholder="Scrivi il problema: es. mi perde il rubinetto…" autocomplete="off">
+            <button type="button" class="pulisci" id="pulisci-bacheca" aria-label="Cancella la ricerca in bacheca" hidden>×</button>
+          </div>
+          <div class="suggerimenti" aria-label="Problemi più cercati">
+            <button type="button" data-ricerca-popolare="mi perde il rubinetto">💧 Mi perde il rubinetto</button>
+            <button type="button" data-ricerca-popolare="lavatrice non scarica">🧺 Lavatrice non scarica</button>
+            <button type="button" data-ricerca-popolare="tapparella bloccata">🪟 Tapparella bloccata</button>
+            <button type="button" data-ricerca-popolare="schermo rotto">📱 Schermo rotto</button>
+            <button type="button" data-ricerca-popolare="SPID">🪪 Mi serve SPID</button>
+          </div>
+        </div>
+        <div class="macro-griglia" id="macro-griglia" role="group" aria-label="Quattro modi per trovare aiuto"></div>
+        <div class="riga-rapida">
+          <button type="button" class="pillola-posizione" data-apri-comune aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            <span data-comune-label>Piano di Sorrento</span> <small>· vicino a me ▾</small>
+          </button>
+          <button type="button" class="toggle-rapido" id="oggi-bacheca" aria-pressed="false">
+            <span class="interruttore" aria-hidden="true"></span>Disponibili oggi</button>
+        </div>
+        <div id="catalogo-home"></div>
+        <div class="switch compatto" role="group" aria-label="Tipo di bacheca">
+          <button type="button" id="switch-vicini" aria-pressed="true">Tra vicini</button>
+          <button type="button" id="switch-masti" aria-pressed="false">Masti</button>
+        </div>
+        <h2 class="risultati-titolo" id="titolo-risultati-bacheca">Vicino a te</h2>
+        <p class="contatore" id="contatore-bacheca" aria-live="polite"></p>
+        <div id="feed-vicini"></div>
+        <div id="feed-masti" hidden></div>
+      </section>
+
+      <!-- ============ 2. MASTI ============ -->
+      <section class="screen" id="screen-masti" aria-label="Masti della Penisola">
+        <div class="hero-scoperta">
+          <h1>Trova il Masto giusto</h1>
+          <p class="hero-sub">Professionisti di esempio, ordinati per vicinanza e primo orario libero.</p>
+          <div class="ricerca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+            <label class="sr-only" for="cerca-masti">Cerca un Masto</label>
+            <input type="search" id="cerca-masti" placeholder="Nome, mestiere o lavoro… es. caldaie" autocomplete="off">
+            <button type="button" class="pulisci" id="pulisci-masti" aria-label="Cancella la ricerca Masti" hidden>×</button>
+          </div>
+          <div class="suggerimenti" aria-label="Ricerche rapide Masti">
+            <button type="button" data-ricerca-popolare-masti="rubinetto perde">💧 Rubinetto che perde</button>
+            <button type="button" data-ricerca-popolare-masti="salvavita">⚡ Salvavita</button>
+            <button type="button" data-ricerca-popolare-masti="persiana">🪟 Persiane</button>
+          </div>
+        </div>
+        <div class="scorciatoie" role="group" aria-label="Scorciatoie mestiere" style="grid-template-columns:repeat(3,1fr)">
+          <button type="button" class="scorciatoia" data-scorciatoia-masti="Idraulica" aria-pressed="false">
+            <span class="icona"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11z"/></svg></span>Idraulica</button>
+          <button type="button" class="scorciatoia" data-scorciatoia-masti="Elettricità" aria-pressed="false">
+            <span class="icona"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></span>Elettricità</button>
+          <button type="button" class="scorciatoia" data-scorciatoia-masti="Falegnameria" aria-pressed="false">
+            <span class="icona"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.7 18.3l-6.4-6.4a6 6 0 0 0-7.6-7.6l3.6 3.6-2.8 2.8L4.9 7.1a6 6 0 0 0 7.6 7.6l6.4 6.4a1.8 1.8 0 0 0 2.8-2.8z"/></svg></span>Falegnameria</button>
+        </div>
+        <div class="riga-rapida">
+          <button type="button" class="pillola-posizione" data-apri-comune aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            <span data-comune-label>Piano di Sorrento</span> <small>· vicino a me ▾</small>
+          </button>
+          <button type="button" class="toggle-rapido" id="oggi-masti" aria-pressed="false">
+            <span class="interruttore" aria-hidden="true"></span>Disponibili oggi</button>
+          <button type="button" class="toggle-rapido" id="solo-verificati" aria-pressed="false">
+            <span class="interruttore" aria-hidden="true"></span>Solo verificati</button>
+        </div>
+        <h2 class="risultati-titolo" id="titolo-risultati-masti">Primi liberi vicino a te</h2>
+        <p class="contatore" id="contatore-masti" aria-live="polite"></p>
+        <div id="lista-masti"></div>
+      </section>
+
+      <!-- ============ 3. PUBBLICA ============ -->
+      <section class="screen" id="screen-pubblica" aria-label="Pubblica un annuncio">
+        <h1 class="schermata">Pubblica un annuncio</h1>
+        <p class="sottotitolo">Chiedi una mano ai vicini con le Stelle, oppure cerca un Masto professionista.</p>
+        <div class="banner-servizio" id="pubblica-servizio" hidden></div>
+        <form id="form-pubblica" novalidate>
+          <div class="switch" role="group" aria-label="Tipo di richiesta">
+            <button type="button" id="tipo-vicini" aria-pressed="true">Tra vicini (Stelle)</button>
+            <button type="button" id="tipo-masto" aria-pressed="false">Cerco un Masto</button>
+          </div>
+          <div class="campo">
+            <label for="titolo">Titolo dell'annuncio</label>
+            <input type="text" id="titolo" maxlength="70" placeholder="Es. Montaggio libreria in soggiorno" autocomplete="off">
+            <p class="errore" id="err-titolo">Scrivi un titolo breve, così i vicini capiscono subito.</p>
+          </div>
+          <div class="campo">
+            <label for="comune">Comune</label>
+            <select id="comune">
+              <option>Vico Equense</option><option>Meta</option><option selected>Piano di Sorrento</option>
+              <option>Sant'Agnello</option><option>Sorrento</option><option>Massa Lubrense</option>
+            </select>
+          </div>
+          <div class="campo" id="campo-categoria" hidden>
+            <label for="categoria">Categoria del Masto</label>
+            <select id="categoria">
+              <option>Idraulica</option><option>Elettricità</option><option>Falegnameria</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="descrizione">Descrizione</label>
+            <textarea id="descrizione" maxlength="400" placeholder="Es. Cerco una mano per montare una libreria in legno sabato mattina."></textarea>
+            <p class="errore" id="err-descrizione">Aggiungi due righe di descrizione.</p>
+          </div>
+          <div id="blocco-stelle">
+            <div class="campo">
+              <label id="label-stelle">Stelle della community</label>
+              <div class="stelle-scelta" role="group" aria-labelledby="label-stelle" id="scelta-stelle">
+                <button type="button" data-stelle="1" aria-pressed="false">★ 1 Stella</button>
+                <button type="button" data-stelle="2" aria-pressed="true">★ 2 Stelle</button>
+                <button type="button" data-stelle="3" aria-pressed="false">★ 3 Stelle</button>
+                <button type="button" data-stelle="4" aria-pressed="false">★ 4 Stelle</button>
+              </div>
+              <p class="aiuto">Le Stelle vengono impegnate subito e trasferite a lavoro completato e confermato.</p>
+              <p class="errore" id="err-stelle"></p>
+            </div>
+            <div class="saldo-riga"><span>Il tuo saldo</span><span id="saldo-pubblica"></span></div>
+          </div>
+          <div class="campo">
+            <label>Foto (facoltativa)</label>
+            <label class="upload" for="foto">
+              <span id="upload-testo">＋ Aggiungi una foto</span>
+              <small id="upload-nome">Nella demo resta sul tuo telefono, non viene caricata da nessuna parte.</small>
+              <img id="upload-anteprima" alt="" hidden>
+              <input type="file" id="foto" accept="image/*">
+            </label>
+          </div>
+          <button class="cta gialla" type="submit" id="btn-pubblica">Pubblica in bacheca</button>
+        </form>
+      </section>
+
+      <!-- ============ INBOX ============ -->
+      <section class="screen" id="screen-inbox" aria-label="Conversazioni">
+        <h1 class="schermata" id="inbox-titolo">Conversazioni di Marco</h1>
+        <p class="sottotitolo" id="inbox-sottotitolo">Messaggi, proposte di orario e novità per la persona attiva.</p>
+        <div id="inbox-notifiche"></div>
+        <div id="inbox-lista"></div>
+      </section>
+
+      <!-- ============ 4. CHAT ============ -->
+      <section class="screen" id="screen-chat" aria-label="Chat protetta">
+        <div class="chat-head">
+          <button class="indietro" type="button" id="chat-indietro" aria-label="Torna indietro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="avatar" id="chat-avatar" aria-hidden="true">AR</div>
+          <div>
+            <h2 id="chat-nome">Antonio R.</h2>
+            <p id="chat-sottotitolo">Masto verificato</p>
+          </div>
+        </div>
+        <div class="banner-protetta">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4" stroke="#E6F0F8" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+          <span><b>Chat protetta</b> · <span id="chat-lavoro">Lavoro</span><br>
+          <small>Per la tua sicurezza resta in chat: non condividere telefono o email. Accordi e orari restano qui, a tutela di entrambi.</small></span>
+          <button type="button" id="chat-segnala">Segnala problema</button>
+        </div>
+        <div id="chat-guida"></div>
+        <ol class="step-accordo" id="step-accordo" aria-label="Avanzamento accordo"></ol>
+        <div class="messaggi" id="messaggi" aria-live="polite"></div>
+        <div class="card accordo-card" id="card-accordo"></div>
+        <div class="azioni-chat">
+          <button class="cta gialla" type="button" id="btn-conferma">✓ Conferma lavoro</button>
+          <button class="cta chiara" type="button" id="btn-supporto">Chiedi supporto</button>
+        </div>
+        <form class="composer" id="form-chat">
+          <label class="sr-only" for="input-chat">Scrivi un messaggio</label>
+          <textarea id="input-chat" rows="1" maxlength="500" placeholder="Scrivi un messaggio…"></textarea>
+          <button class="invia" type="submit" aria-label="Invia messaggio">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11l18-8-6 18-3.5-7.5z"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- ============ 5. RECENSIONE ============ -->
+      <section class="screen" id="screen-recensione" aria-label="Lascia una recensione">
+        <h1 class="schermata">Lascia una recensione</h1>
+        <p class="sottotitolo" id="recensione-intro">Com'è andata?</p>
+        <div class="card">
+          <div class="masto-head">
+            <div class="avatar" id="rec-avatar" aria-hidden="true">AR</div>
+            <div class="info">
+              <h3 id="rec-nome">Antonio R.</h3>
+              <p class="categoria" id="rec-dettaglio">Falegnameria · Sorrento</p>
+              <span class="badge" id="rec-lavoro">Riparazione persiana in legno</span>
+            </div>
+          </div>
+        </div>
+        <h2 style="text-align:center;font-size:1.15rem">Valuta il lavoro (da 1 a 5 stelle)</h2>
+        <div class="voto" id="voto" role="group" aria-label="Valutazione da 1 a 5 stelle"></div>
+        <p class="voto-etichetta" id="voto-etichetta"></p>
+        <div class="tag-row" id="tag-recensione">
+          <button type="button" class="tag" aria-pressed="false">✓ Puntuale</button>
+          <button type="button" class="tag" aria-pressed="false">✓ Lavoro pulito</button>
+          <button type="button" class="tag" aria-pressed="false">✓ Consigliato</button>
+        </div>
+        <div class="campo">
+          <label for="commento">Commento</label>
+          <textarea id="commento" maxlength="500" placeholder="Scrivi com'è andata…"></textarea>
+          <p class="conta-caratteri"><span id="commento-conta">0</span> / 500</p>
+        </div>
+        <button class="cta gialla" type="button" id="btn-recensione">Invia recensione</button>
+        <button class="link-reset" type="button" id="recensione-dopo">Lo faccio dopo</button>
+      </section>
+
+      <!-- ============ 6. SEGNALA ============ -->
+      <section class="screen" id="screen-segnala" aria-label="Segnala un problema">
+        <div id="segnala-form-wrap">
+          <h1 class="schermata">Segnala un problema</h1>
+          <div class="banner-protetta" style="margin-top:12px">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>
+            <span><b>Chat protetta</b> · <span id="segnala-lavoro">Lavoro</span><br>
+            <small>Lo storico della chat viene allegato automaticamente.</small></span>
+          </div>
+          <form id="form-segnala">
+            <div class="campo">
+              <label>Qual è il problema?</label>
+              <label class="radio-card"><input type="radio" name="motivo" value="Lavoro diverso dagli accordi" checked>Lavoro diverso dagli accordi</label>
+              <label class="radio-card"><input type="radio" name="motivo" value="Ritardo o mancato appuntamento">Ritardo o mancato appuntamento</label>
+              <label class="radio-card"><input type="radio" name="motivo" value="Problema con le Stelle">Problema con le Stelle</label>
+              <label class="radio-card"><input type="radio" name="motivo" value="Altro">Altro</label>
+            </div>
+            <div class="campo">
+              <label for="segnala-dettagli">Dettagli</label>
+              <textarea id="segnala-dettagli" maxlength="500" placeholder="Spiega brevemente cosa è successo…"></textarea>
+              <p class="conta-caratteri"><span id="segnala-conta">0</span> / 500</p>
+            </div>
+            <div class="campo">
+              <label>Foto (facoltativa)</label>
+              <label class="upload" for="segnala-foto">
+                <span>＋ Allega foto (facoltativo)</span>
+                <small id="segnala-foto-nome">Nella demo non viene caricata da nessuna parte.</small>
+                <input type="file" id="segnala-foto" accept="image/*">
+              </label>
+            </div>
+            <div class="demo-note"><b>Supporto</b><span>Il supporto trovaMasto.app media tra le parti per trovare una soluzione.</span></div>
+            <button class="cta gialla" type="submit">Invia segnalazione</button>
+            <button class="link-reset" type="button" id="segnala-annulla">Annulla e torna alla chat</button>
+          </form>
+        </div>
+        <div id="segnala-successo" hidden>
+          <div class="card successo">
+            <div class="cerchio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+            <h2>Segnalazione presa in carico</h2>
+            <p id="segnala-riepilogo"></p>
+            <button class="cta blu" type="button" id="segnala-torna-chat">Torna alla chat</button>
+            <button class="link-reset" type="button" id="segnala-torna-bacheca">Vai in bacheca</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DETTAGLIO ANNUNCIO ============ -->
+      <section class="screen" id="screen-dettaglio-annuncio" aria-label="Dettaglio annuncio">
+        <div class="chat-head">
+          <button class="indietro" type="button" id="dettaglio-annuncio-indietro" aria-label="Torna alla bacheca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div><h2>Dettaglio annuncio</h2><p id="da-sottotitolo">Bacheca di quartiere</p></div>
+        </div>
+        <div class="card">
+          <div class="card-top" id="da-badge"></div>
+          <h2 id="da-titolo" style="font-size:1.45rem;margin-bottom:8px"></h2>
+          <p id="da-descrizione"></p>
+          <ul class="info-righe" style="margin-top:12px">
+            <li><b>Comune</b><span id="da-comune"></span></li>
+            <li><b id="da-stelle-label">Stelle</b><span id="da-stelle"></span></li>
+            <li><b>Autore</b><span id="da-autore"></span></li>
+            <li><b>Quando</b><span id="da-quando"></span></li>
+          </ul>
+        </div>
+        <div class="banner-protetta">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>
+          <span><b>Chat protetta</b><br><small>Accordatevi dentro l'app: non condividere telefono o email.</small></span>
+        </div>
+        <button class="cta gialla" type="button" id="da-cta">Aiuta il vicino</button>
+        <button class="cta chiara" type="button" id="da-segnala" style="margin-top:11px">Segnala questo annuncio</button>
+      </section>
+
+      <!-- ============ PROFILO MASTO ============ -->
+      <section class="screen" id="screen-dettaglio-masto" aria-label="Profilo del Masto">
+        <div class="chat-head">
+          <button class="indietro" type="button" id="dettaglio-masto-indietro" aria-label="Torna indietro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div><h2>Profilo Masto</h2><p>Esempio demo, nessun professionista reale</p></div>
+        </div>
+        <div class="card">
+          <div class="dettaglio-hero">
+            <div class="avatar" id="dm-avatar" aria-hidden="true">AR</div>
+            <div>
+              <h2 id="dm-nome"></h2>
+              <p class="categoria" id="dm-categoria"></p>
+              <span id="dm-badge"></span>
+              <p class="rating" id="dm-rating" style="margin-top:7px"></p>
+            </div>
+          </div>
+          <h3 style="margin-bottom:6px">Servizi</h3>
+          <p id="dm-servizi"></p>
+          <ul class="info-righe" style="margin-top:12px">
+            <li><b>Zona</b><span id="dm-comune"></span></li>
+            <li><b>Contatto</b><span>Solo chat protetta in app</span></li>
+            <li><b>Recensioni</b><span id="dm-recensioni-conto"></span></li>
+          </ul>
+        </div>
+        <h2 style="font-size:1.25rem;margin:18px 0 10px">Recensioni di esempio</h2>
+        <div class="card" id="dm-recensioni"></div>
+        <button class="cta gialla" type="button" id="dm-contatta">Contatta in chat protetta</button>
+      </section>
+
+      <!-- ============ SCHEDA SERVIZIO CATALOGO ============ -->
+      <section class="screen" id="screen-servizio" aria-label="Scheda servizio">
+        <div class="chat-head">
+          <button class="indietro" type="button" id="servizio-indietro" aria-label="Torna alla bacheca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div><h2>Scheda servizio</h2><p id="sv-sottotitolo">Catalogo lavoretti</p></div>
+        </div>
+        <div id="servizio-corpo"></div>
+      </section>
+
+      <!-- ============ AGENDA ============ -->
+      <section class="screen" id="screen-agenda" aria-label="Agenda appuntamenti">
+        <h1 class="schermata">La tua agenda</h1>
+        <p class="sottotitolo" id="agenda-sottotitolo">Aiuti che dai e aiuti che ricevi, in un unico calendario:
+          niente sovrapposizioni, niente casino.</p>
+        <div id="agenda-prossimo"></div>
+        <div id="lista-agenda"></div>
+      </section>
+
+      <!-- ============ DETTAGLIO APPUNTAMENTO ============ -->
+      <section class="screen" id="screen-dettaglio-appuntamento" aria-label="Dettaglio appuntamento">
+        <div class="chat-head">
+          <button class="indietro" type="button" id="appuntamento-indietro" aria-label="Torna all'agenda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div><h2>Appuntamento</h2><p id="dap-sottotitolo">Agenda trovaMasto</p></div>
+        </div>
+        <div id="dettaglio-appuntamento-corpo"></div>
+      </section>
+
+      <!-- ============ 7. PROFILO ============ -->
+      <section class="screen" id="screen-profilo" aria-label="Profilo">
+        <div class="profilo-head">
+          <div class="avatar" id="profilo-avatar" aria-hidden="true">ME</div>
+          <div>
+            <h2 id="profilo-nome">Marco Esposito · Vico Equense</h2>
+            <span class="badge verde" id="profilo-badge">✓ Email verificata</span>
+            <span class="badge">Profilo demo</span>
+          </div>
+        </div>
+        <div class="card saldo-card">
+          <div class="saldo-flex">
+            <svg class="stella-grande" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+            <div>
+              <p class="grande" id="profilo-saldo">Le tue Stelle: 12</p>
+              <p id="profilo-impegnate" style="color:#33465A;line-height:1.45"></p>
+            </div>
+          </div>
+          <p style="margin-top:10px;line-height:1.5;color:#33465A">Aiuta i vicini per guadagnare Stelle
+            e usale quando ti serve una mano. Saldo Stelle della community.</p>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1.2rem;margin-bottom:6px">👥 Modalità 2 persone</h2>
+          <p style="line-height:1.55">Demo a 2 persone sullo stesso telefono: passa da Marco ad Antonio
+            per rispondere, accettare o controproporre. Nella versione vera ognuno ha il suo
+            account e il suo telefono, e le notifiche arrivano a ciascuno.</p>
+          <div class="azioni-doppie">
+            <button class="cta blu" type="button" id="profilo-passa">Passa ad Antonio</button>
+            <button class="cta chiara" type="button" id="profilo-inbox">Conversazioni</button>
+          </div>
+        </div>
+        <h2 style="font-size:1.3rem;margin:18px 0 6px">Come funziona</h2>
+        <div class="card">
+          <ol class="passi">
+            <li><span class="num">1</span><span>Registrati con nome, cognome ed email verificata.</span></li>
+            <li><span class="num">2</span><span>Trova subito chi è vicino e libero, poi concorda giorno e ora in chat protetta.</span></li>
+            <li><span class="num">3</span><span>L'appuntamento finisce in agenda per entrambi, senza sovrapposizioni. A lavoro fatto, conferma e recensione.</span></li>
+          </ol>
+        </div>
+        <h2 style="font-size:1.3rem;margin:18px 0 10px">Regole e domande frequenti</h2>
+        <div class="card faq">
+          <details>
+            <summary>Come funzionano le Stelle?</summary>
+            <p>Pubblicando una richiesta tra vicini le Stelle vengono impegnate subito e
+              passano a chi ti aiuta solo a lavoro completato e confermato. Aiutando un
+              vicino, le guadagni tu. Niente pagamenti in app.</p>
+          </details>
+          <details>
+            <summary>Perché devo restare nella chat protetta?</summary>
+            <p>Accordi, orari e foto restano dentro trovaMasto.app: così, se nasce un
+              problema, il supporto può leggere lo storico e mediare. Non condividere
+              telefono o email con chi non conosci.</p>
+          </details>
+          <details>
+            <summary>Cosa vuol dire «In verifica»?</summary>
+            <p>Il Masto si è iscritto ma la verifica di identità e mestiere non è ancora
+              completata. Con il filtro «Solo verificati» vedi solo chi l'ha già superata.</p>
+          </details>
+          <details>
+            <summary>Come evito appuntamenti che si accavallano?</summary>
+            <p>Quando concordi un orario in chat, trovaMasto controlla la tua agenda:
+              se sei già impegnato te lo dice subito e ti suggerisce gli orari liberi vicini.
+              L'appuntamento confermato finisce in agenda per entrambi, e puoi aggiungerlo
+              al calendario del telefono con il file .ics.</p>
+          </details>
+          <details>
+            <summary>Chi può fare i lavori pericolosi o normati?</summary>
+            <p>Impianti elettrici e protezioni, gas, caldaie e installazione di
+              climatizzatori li fa solo un tecnico abilitato: nel catalogo sono marcati
+              «Serve tecnico abilitato» e non si assegnano mai a un vicino con le Stelle.
+              Per SPID, CIE e PagoPA chi ti aiuta ti guida, ma password, PIN e codici
+              li inserisci solo tu.</p>
+          </details>
+          <details>
+            <summary>Cosa succede se segnalo un problema?</summary>
+            <p>La segnalazione arriva al supporto con lo storico della chat allegato.
+              Nella demo non viene inviato nulla a nessuno: vedi solo la conferma con protocollo.</p>
+          </details>
+        </div>
+        <button class="cta gialla" type="button" id="profilo-pubblica">＋ Pubblica una richiesta</button>
+        <button class="cta blu" type="button" id="profilo-iscriviti" style="margin-top:11px">Iscriviti su trovaMasto.app</button>
+        <img class="logo-intero" src="assets/logo.webp" alt="Logo trovaMasto.app con la mascotte">
+        <p style="text-align:center;color:var(--grigio);line-height:1.5">
+          Una mano tira l'altra, da Vico a Massa.<br>Demo con dati di esempio, nessun account reale.</p>
+        <button class="link-reset" type="button" id="reset-demo">Azzera la demo (persone, saldi, chat e agende)</button>
+      </section>
+    </main>
+
+    <nav class="bottom" aria-label="Navigazione principale">
+      <button type="button" data-nav="bacheca" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Bacheca</button>
+      <button type="button" data-nav="masti">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.7 18.3l-6.4-6.4a6 6 0 0 0-7.6-7.6l3.6 3.6-2.8 2.8L4.9 7.1a6 6 0 0 0 7.6 7.6l6.4 6.4a1.8 1.8 0 0 0 2.8-2.8z"/></svg>Masti</button>
+      <button type="button" data-nav="pubblica" class="centrale">
+        <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Pubblica</button>
+      <button type="button" data-nav="agenda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda<span class="conta-agenda" id="conta-agenda" hidden></span></button>
+      <button type="button" data-nav="profilo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.6-3.4 4.3-5 7.5-5s5.9 1.6 7.5 5"/></svg>Profilo</button>
+    </nav>
+    <div class="velo" id="velo-comune"></div>
+    <div class="foglio" id="foglio-comune" role="dialog" aria-modal="true" aria-labelledby="foglio-comune-titolo" hidden>
+      <div class="maniglia" aria-hidden="true"></div>
+      <h2 id="foglio-comune-titolo">Dove sei?</h2>
+      <p class="foglio-sub">Ordiniamo i risultati per vicinanza e primo orario libero.
+        Nella demo la posizione è simulata: scegli il tuo comune.</p>
+      <div id="opzioni-comune"></div>
+      <button class="cta chiara" type="button" id="chiudi-comune" style="margin-top:6px">Chiudi</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script src="catalogo.js"></script>
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iniziali = nome => nome.replace(/[^A-Za-zÀ-ÿ ]/g,"").split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0].toUpperCase()).join("") || "TM";
+const pinSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+
+/* ---------- Dati di esempio ---------- */
+const ANNUNCI_SEED = [
+  {id:"a1", tipo:"vicini", comune:"Meta", stelle:2, titolo:"Montaggio libreria in legno",
+   descrizione:"Aiuto per assemblare una scaffalatura a muro in soggiorno.", autore:"Antonio P.", quando:"Oggi", dispOffset:0, slotOra:"17:30"},
+  {id:"a2", tipo:"vicini", comune:"Sorrento", stelle:3, titolo:"Aiuto trasloco scatoloni",
+   descrizione:"Trasporto scatole dal piano terra al primo piano.", autore:"Maria G.", quando:"Ieri", dispOffset:0, slotOra:"10:00"},
+  {id:"a3", tipo:"vicini", comune:"Vico Equense", stelle:1, titolo:"Fissare mensola in cucina",
+   descrizione:"Due tasselli a muro per mensola in legno sopra il lavabo.", autore:"Francesco D.", quando:"2 giorni fa", dispOffset:1, slotOra:"09:00"},
+  {id:"a4", tipo:"vicini", comune:"Piano di Sorrento", stelle:2, titolo:"Annaffiare le piante per una settimana",
+   descrizione:"Terrazzo con limoni e basilico, passo le chiavi alla vicina di pianerottolo.", autore:"Lucia R.", quando:"Oggi", dispOffset:0, slotOra:"15:00"},
+  {id:"a5", tipo:"vicini", comune:"Sant'Agnello", stelle:2, titolo:"Spesa pesante dal supermercato",
+   descrizione:"Una mano con acqua e detersivi fino al secondo piano, senza ascensore.", autore:"Carmela V.", quando:"Ieri", dispOffset:1, slotOra:"10:30"},
+  {id:"a6", tipo:"vicini", comune:"Massa Lubrense", stelle:4, titolo:"Sistemare il cancelletto del giardino",
+   descrizione:"Le cerniere cedono, serve qualcuno pratico con trapano e viti nuove.", autore:"Salvatore M.", quando:"3 giorni fa", dispOffset:2, slotOra:"09:00"},
+  {id:"a7", tipo:"vicini", comune:"Sorrento", stelle:3, titolo:"Una mano a spostare un armadio in bottega",
+   descrizione:"Armadio in legno massello da spostare di due metri: siamo già in due, serve una terza persona per dieci minuti.",
+   autore:"Antonio R.", autoreId:"antonio", quando:"Oggi", dispOffset:0, slotOra:"17:30"}
+];
+ANNUNCI_SEED.forEach(a => { if (!a.autoreId) a.autoreId = "terzo:" + a.autore; });
+const MASTI = [
+  {id:"m1", personId:"antonio", verificato:true, nome:"Antonio R.", categoria:"Falegnameria", comune:"Sorrento", rating:4.9, recensioni:42,
+   servizi:"Mobili su misura, riparazione infissi, restauri e falegnameria artigianale.", dispOffset:0, slotOra:"15:00"},
+  {id:"m2", verificato:true, nome:"Giuseppe M.", categoria:"Elettricità", comune:"Piano di Sorrento", rating:4.8, recensioni:36,
+   servizi:"Impianti elettrici, certificazioni, quadri elettrici e pronto intervento.", dispOffset:0, slotOra:"17:30"},
+  {id:"m3", verificato:true, nome:"Salvatore E.", categoria:"Idraulica", comune:"Massa Lubrense", rating:5.0, recensioni:29,
+   servizi:"Riparazioni idrauliche, perdite, caldaie, pronto intervento idraulico.", dispOffset:0, slotOra:"10:30"},
+  {id:"m4", verificato:true, nome:"Raffaele C.", categoria:"Idraulica", comune:"Vico Equense", rating:4.7, recensioni:21,
+   servizi:"Bagni, rubinetteria, scarichi e ricerca perdite senza rompere tutto.", dispOffset:1, slotOra:"09:00"},
+  {id:"m5", verificato:true, nome:"Luigi T.", categoria:"Elettricità", comune:"Meta", rating:4.9, recensioni:33,
+   servizi:"Citofoni, illuminazione, prese e messa a norma di impianti datati.", dispOffset:0, slotOra:"09:00"},
+  {id:"m6", verificato:true, nome:"Vincenzo A.", categoria:"Falegnameria", comune:"Sant'Agnello", rating:4.8, recensioni:18,
+   servizi:"Persiane in legno, porte interne, montaggio mobili e scaffalature su misura.", dispOffset:1, slotOra:"15:00"},
+  {id:"m7", verificato:false, nome:"Pasquale D.", categoria:"Idraulica", comune:"Sorrento", rating:4.6, recensioni:15,
+   servizi:"Caldaie, termosifoni, autoclavi e manutenzione condominiale.", dispOffset:2, slotOra:"10:30"},
+  {id:"m8", verificato:true, nome:"Mario F.", categoria:"Elettricità", comune:"Massa Lubrense", rating:4.8, recensioni:24,
+   servizi:"Pronto intervento elettrico, cancelli automatici e videocitofoni.", dispOffset:1, slotOra:"17:30"},
+  {id:"m9", verificato:false, nome:"Ciro B.", categoria:"Falegnameria", comune:"Meta", rating:4.7, recensioni:12,
+   servizi:"Restauro mobili antichi, cucine in legno e riparazioni su misura.", dispOffset:0, slotOra:"15:00"}
+];
+
+/* Competenze dal catalogo: tag servizi per far emergere chi sa fare cosa */
+const COMPETENZE_MASTI = {
+  m1:["Falegnameria, mobili e montaggi","Riparazione persiane","Montaggio armadi","Porte interne"],
+  m2:["Elettricità e illuminazione","Sostituzione salvavita (differenziale)","Quadri elettrici","Certificazioni"],
+  m3:["Idraulica e rubinetteria","Perdite","Controllo caldaia","Pronto intervento idraulico"],
+  m4:["Idraulica e rubinetteria","Rubinetteria","Scarichi otturati","Bagni"],
+  m5:["Elettricità e illuminazione","Citofoni","Illuminazione","Prese elettriche"],
+  m6:["Falegnameria, mobili e montaggi","Persiane in legno","Montaggio mobili","Porte interne"],
+  m7:["Idraulica e rubinetteria","Caldaie","Termosifoni","Autoclave"],
+  m8:["Elettricità e illuminazione","Cancelli automatici","Videocitofoni","Pronto intervento elettrico"],
+  m9:["Falegnameria, mobili e montaggi","Restauro mobili","Cucine in legno"]
+};
+const ABILITATI_MASTI = {m2:"Elettricista abilitato", m3:"Idraulico/termico abilitato", m5:"Elettricista abilitato", m8:"Elettricista abilitato"};
+MASTI.forEach(m => { m.competenze = COMPETENZE_MASTI[m.id] || [m.categoria]; m.abilitato = ABILITATI_MASTI[m.id] || ""; });
+/* Vicini e tecnici di esempio oltre i 9 Masti: coprono digitale, elettrodomestici e vicinato.
+   Dove nessuno copre un servizio, la scheda lo dice e spinge su «Pubblica richiesta». */
+const AIUTANTI = [
+  {id:"v1", nome:"Giulia N.", ruolo:"Vicina tuttofare", tipoChat:"vicini", comune:"Piano di Sorrento", rating:4.9, recensioni:23,
+   verificato:true, dispOffset:0, slotOra:"15:00",
+   competenze:["Falegnameria, mobili e montaggi","Montaggio mobili IKEA","Montaggio mensole","Giardino, balconi e terrazzi","Balconi, bricolage e altri interventi"]},
+  {id:"v2", nome:"Sara V.", ruolo:"Tecnico digitale", tipoChat:"masto", comune:"Sorrento", rating:5.0, recensioni:31,
+   verificato:true, dispOffset:0, slotOra:"17:30",
+   competenze:["Telefonini, tablet e dispositivi","Computer, informatica e tecnologia","TV, antenne e multimediale","Servizi digitali e amministrativi","Configurazione SPID e CIE"]},
+  {id:"v3", nome:"Enzo P.", ruolo:"Tecnico elettrodomestici", tipoChat:"masto", comune:"Meta", rating:4.8, recensioni:27,
+   verificato:true, dispOffset:1, slotOra:"09:00",
+   competenze:["Lavatrice, lavastoviglie e asciugatrice","Frigoriferi, congelatori e climatizzazione","Piccoli elettrodomestici"]},
+  {id:"v4", nome:"Rosa D.", ruolo:"Vicina · pulizie e cucito", tipoChat:"vicini", comune:"Sant'Agnello", rating:4.9, recensioni:19,
+   verificato:true, dispOffset:0, slotOra:"10:30",
+   competenze:["Pulizie e servizi domestici","Cucito, abbigliamento e calzature"]},
+  {id:"v5", nome:"Luca F.", ruolo:"Vicino · trasporti e animali", tipoChat:"vicini", comune:"Vico Equense", rating:4.7, recensioni:14,
+   verificato:true, dispOffset:1, slotOra:"15:00",
+   competenze:["Traslochi, consegne e trasporti","Animali domestici","Giardino, balconi e terrazzi"]},
+  {id:"v6", nome:"Anna B.", ruolo:"Vicina · anziani e commissioni", tipoChat:"vicini", comune:"Massa Lubrense", rating:5.0, recensioni:26,
+   verificato:true, dispOffset:0, slotOra:"09:00",
+   competenze:["Assistenza anziani e commissioni","Servizi digitali e amministrativi","Configurazione SPID e CIE"]}
+];
+
+/* ---------- Comuni, distanze e date (demo) ---------- */
+const COMUNI = ["Vico Equense","Meta","Piano di Sorrento","Sant'Agnello","Sorrento","Massa Lubrense"];
+const KM_COMUNE = {"Vico Equense":0,"Meta":6,"Piano di Sorrento":9,"Sant'Agnello":11,"Sorrento":14,"Massa Lubrense":22};
+const ORARI_SLOT = ["09:00","10:30","15:00","17:30"];
+const DURATE = [{min:30,label:"30 min"},{min:60,label:"1 ora"},{min:120,label:"2 ore"}];
+function distanzaKm(comune){
+  const a = KM_COMUNE[comuneIo()], b = KM_COMUNE[comune];
+  return (a == null || b == null) ? 99 : Math.abs(a-b);
+}
+function tempoStimato(comune){
+  const km = distanzaKm(comune);
+  if (km === 0) return "nel tuo comune";
+  return km + " km · ~" + Math.max(5, Math.round(km*2.2/5)*5) + " min";
+}
+function dataOffset(offset, ora){
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  const [h,m] = (ora||"09:00").split(":").map(Number);
+  d.setHours(h,m,0,0); return d;
+}
+const GIORNI = ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+const GIORNI_BREVI = ["dom","lun","mar","mer","gio","ven","sab"];
+const MESI_BREVI = ["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+function stessoGiorno(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function etichettaGiorno(d){
+  const oggi = new Date(), domani = new Date(); domani.setDate(domani.getDate()+1);
+  if (stessoGiorno(d,oggi)) return "Oggi";
+  if (stessoGiorno(d,domani)) return "Domani";
+  return GIORNI[d.getDay()][0].toUpperCase()+GIORNI[d.getDay()].slice(1)+" "+d.getDate()+" "+MESI_BREVI[d.getMonth()];
+}
+function etichettaGiornoData(d){
+  const g = etichettaGiorno(d);
+  return (g === "Oggi" || g === "Domani") ? g+" "+d.getDate()+" "+MESI_BREVI[d.getMonth()] : g;
+}
+function etichettaDataOra(d){
+  return etichettaGiornoData(d)+" · "+
+    String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function oraFine(inizio, durataMin){
+  const f = new Date(inizio.getTime()+durataMin*60000);
+  return String(f.getHours()).padStart(2,"0")+":"+String(f.getMinutes()).padStart(2,"0");
+}
+const SLOT_ORARI = ["09:00","10:30","15:00","17:30"];
+function etichettaDurata(min){ return min === 30 ? "30 minuti" : min === 60 ? "1 ora" : "2 ore"; }
+function disponibilitaLabel(x){
+  const off = x.dispOffset ?? 2;
+  const quando = off===0 ? "Oggi" : off===1 ? "Domani" : etichettaGiorno(dataOffset(off));
+  return quando+" "+(x.slotOra||"09:00");
+}
+function punteggioUtilita(x){
+  return distanzaKm(x.comune)*2 + (x.dispOffset ?? 2)*14 - ((x.rating||0)*2) - ((x.stelle||0)*1.5);
+}
+
+/* ---------- Modalità 2 persone: stato condiviso, ruoli veri ---------- */
+const PERSONE = {
+  marco:{id:"marco", nome:"Marco Esposito", breve:"Marco", iniziali:"ME", comuneCasa:"Vico Equense",
+    ruolo:"Vicino · chiede e dà aiuto", badge:"✓ Email verificata"},
+  antonio:{id:"antonio", nome:"Antonio R.", breve:"Antonio", iniziali:"AR", comuneCasa:"Sorrento",
+    ruolo:"Masto falegname verificato", badge:"✓ Masto verificato · Falegnameria"}
+};
+const CHIAVE = "trovamasto-demo-2persone-v2";
+let seqId = 1;
+function nuovoId(prefisso){ return prefisso + "-" + Date.now() + "-" + (seqId++); }
+function oraAdesso(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+function msgSeed(da, testo, lettaDa){
+  return {id:nuovoId("msg"), da, testo, ora:"09:15", lettoDa:lettaDa || [da]};
+}
+function conversazioneSeed(campi, messaggi){
+  return {proposta:null, statoLavoro:"contatto", finitoDa:null, recensione:null,
+    aggiornata:Date.now(), ...campi, messaggi};
+}
+function statoVuoto(){
+  const convPersiana = conversazioneSeed({
+    id:"conv-marco-antonio-persiana", partecipanti:["marco","antonio"],
+    richiedenteId:"marco", aiutanteId:"antonio", tipo:"masto", stelle:0, stelleImpegnate:false,
+    annuncioId:null, mastoId:"m1", servizioId:null, lavoro:"Riparazione persiana in legno",
+    categoria:"Falegnameria", comune:"Sorrento", statoLavoro:"confermato"
+  }, [
+    msgSeed("marco","Ciao Antonio, la persiana in legno si è staccata da una cerniera. Puoi venire a vederla?",["marco","antonio"]),
+    msgSeed("antonio","Ciao Marco, certo. Porto cerniere e attrezzi: concordiamo qui giorno e ora, così finisce in agenda per entrambi.",["marco","antonio"]),
+    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"09:20", lettoDa:["marco","antonio"],
+     testo:"📅 Appuntamento confermato: " + etichettaDataOra(dataOffset(2,"15:00")) + "–" +
+       oraFine(dataOffset(2,"15:00"),60) + " · Sorrento. È in agenda per Marco e per Antonio."}
+  ]);
+  const convTrasloco = conversazioneSeed({
+    id:"conv-marco-maria-trasloco", partecipanti:["marco","terzo:Maria G."],
+    richiedenteId:"terzo:Maria G.", aiutanteId:"marco", tipo:"vicini", stelle:3, stelleImpegnate:true,
+    annuncioId:"a2", mastoId:null, servizioId:null, lavoro:"Aiuto trasloco scatoloni",
+    categoria:"Aiuto tra vicini", comune:"Sorrento", statoLavoro:"confermato"
+  }, [
+    msgSeed("terzo:Maria G.","Ciao Marco! Grazie per la disponibilità su «Aiuto trasloco scatoloni». Possiamo accordarci qui in chat protetta.",["marco","terzo:Maria G."]),
+    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"09:22", lettoDa:["marco"],
+     testo:"📅 Appuntamento confermato: " + etichettaDataOra(dataOffset(1,"10:00")) + "–" +
+       oraFine(dataOffset(1,"10:00"),60) + " · Sorrento. È nell'agenda di Marco."}
+  ]);
+  const convArmadio = conversazioneSeed({
+    id:"conv-antonio-giuseppe-armadio", partecipanti:["antonio","terzo:Giuseppe P."],
+    richiedenteId:"terzo:Giuseppe P.", aiutanteId:"antonio", tipo:"masto", stelle:0, stelleImpegnate:false,
+    annuncioId:null, mastoId:"m1", servizioId:null, lavoro:"Montaggio armadio da Giuseppe P.",
+    categoria:"Falegnameria", comune:"Meta", statoLavoro:"confermato"
+  }, [
+    msgSeed("terzo:Giuseppe P.","Ciao Antonio, l'armadio è arrivato: lo montiamo domani mattina in camera?",["antonio","terzo:Giuseppe P."]),
+    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"09:24", lettoDa:["antonio"],
+     testo:"📅 Appuntamento confermato: " + etichettaDataOra(dataOffset(1,"10:30")) + "–" +
+       oraFine(dataOffset(1,"10:30"),60) + " · Meta. È nell'agenda di Antonio."}
+  ]);
+  return {
+    versione:2, personaAttiva:"marco",
+    persone:{
+      marco:{saldo:12, impegnate:0, comune:"Piano di Sorrento"},
+      antonio:{saldo:8, impegnate:3, comune:"Sorrento"}
+    },
+    annunci:[], completatiAnnunci:[], recensioniMasti:{},
+    conversazioni:{[convPersiana.id]:convPersiana, [convTrasloco.id]:convTrasloco, [convArmadio.id]:convArmadio},
+    appuntamenti:[
+      {id:"app-persiana", convId:convPersiana.id, titolo:convPersiana.lavoro, tipo:"masto", stelle:0,
+       richiedenteId:"marco", aiutanteId:"antonio", partecipanti:["marco","antonio"],
+       annuncioId:null, mastoId:"m1", comune:"Sorrento", inizio:dataOffset(2,"15:00").toISOString(),
+       durataMin:60, stato:"confermato", nota:"Porta cerniere e attrezzi.", promemoriaPer:{marco:true,antonio:true}},
+      {id:"app-trasloco", convId:convTrasloco.id, titolo:convTrasloco.lavoro, tipo:"vicini", stelle:3,
+       richiedenteId:"terzo:Maria G.", aiutanteId:"marco", partecipanti:["marco","terzo:Maria G."],
+       annuncioId:"a2", mastoId:null, comune:"Sorrento", inizio:dataOffset(1,"10:00").toISOString(),
+       durataMin:60, stato:"confermato", nota:"Dal piano terra al primo piano.", promemoriaPer:{marco:true}},
+      {id:"app-armadio-giuseppe", convId:convArmadio.id, titolo:convArmadio.lavoro, tipo:"masto", stelle:0,
+       richiedenteId:"terzo:Giuseppe P.", aiutanteId:"antonio", partecipanti:["antonio","terzo:Giuseppe P."],
+       annuncioId:null, mastoId:"m1", comune:"Meta", inizio:dataOffset(1,"10:30").toISOString(),
+       durataMin:60, stato:"confermato", nota:"Armadio a tre ante.", promemoriaPer:{antonio:true}}
+    ],
+    notifiche:[]
+  };
+}
+let stato = statoVuoto();
+try {
+  const salvato = JSON.parse(localStorage.getItem(CHIAVE) || "null");
+  if (salvato && salvato.versione === 2 && salvato.persone && salvato.conversazioni) {
+    stato = {...statoVuoto(), ...salvato};
+    if (!PERSONE[stato.personaAttiva]) stato.personaAttiva = "marco";
+  }
+} catch(e) { /* localStorage non disponibile: la demo resta in memoria */ }
+function salva(){ try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch(e){} }
+function ioId(){ return stato.personaAttiva; }
+function io(){ return PERSONE[ioId()]; }
+function altroGiocabileId(){ return ioId() === "marco" ? "antonio" : "marco"; }
+function eGiocabile(id){ return id === "marco" || id === "antonio"; }
+function nomeDi(id){
+  if (PERSONE[id]) return PERSONE[id].nome;
+  return String(id || "").replace(/^terzo:/,"") || "Persona";
+}
+function breveDi(id){ return PERSONE[id] ? PERSONE[id].breve : nomeDi(id).split(" ")[0]; }
+function comuneIo(){ return stato.persone[ioId()].comune; }
+function saldoIo(){ return stato.persone[ioId()].saldo; }
+function controparteId(conv){ return conv.partecipanti.find(id => id !== ioId()) || conv.partecipanti[0]; }
+function nonLettiPersona(personaId){
+  return Object.values(stato.conversazioni)
+    .filter(c => c.partecipanti.includes(personaId))
+    .reduce((n,c) => n + c.messaggi.filter(m => m.da !== personaId && m.da !== "sistema" &&
+      !(m.lettoDa || []).includes(personaId)).length, 0);
+}
+function notifichePersona(personaId){
+  return (stato.notifiche || []).filter(n => n.per === personaId && !n.letta);
+}
+function notifica(per, testo, convId){
+  if (!eGiocabile(per)) return;
+  stato.notifiche.unshift({id:nuovoId("notifica"), per, testo, convId:convId || null,
+    ora:oraAdesso(), letta:false});
+  stato.notifiche = stato.notifiche.slice(0, 40);
+}
+
+let schermataCorrente = "bacheca";
+let feedBacheca = "vicini";
+let filtroMasti = "Tutti";
+let ricercaBacheca = "", zonaBacheca = "";
+let ricercaMasti = "", zonaMasti = "", soloVerificati = false;
+let oggiBacheca = false, oggiMasti = false;
+let dettaglioAppuntamentoId = null;
+let accordoSel = {offset:1, ora:"10:30", durataMin:60, comune:"Piano di Sorrento", nota:""};
+let riprogrammaId = null;
+let dettaglioAnnuncioId = null, dettaglioMastoId = null, dettaglioMastoOrigine = "masti";
+let macroSel = "", categoriaSel = "", mostraAltriServizi = false, servizioCorrenteId = null, servizioPubblica = null;
+let tipoPubblica = "vicini";
+let stelleScelte = 2;
+let contestoChat = null;   // conversazione attiva (oggetto in stato.conversazioni)
+let votoScelto = 5;
+let mostraFormControproposta = false;
+
+const NAV_PER_SCHERMATA = {bacheca:"bacheca", masti:"masti", pubblica:"pubblica", profilo:"profilo", agenda:"agenda",
+  inbox:"profilo", chat:"profilo", recensione:"agenda", segnala:"profilo",
+  "dettaglio-annuncio":"bacheca", "dettaglio-masto":"masti", "dettaglio-appuntamento":"agenda", servizio:"bacheca"};
+
+function vai(nome){
+  schermataCorrente = nome;
+  $$(".screen").forEach(s => s.classList.toggle("attiva", s.id === "screen-" + nome));
+  $$("nav.bottom button").forEach(b => {
+    if (b.dataset.nav === NAV_PER_SCHERMATA[nome]) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  $("#main").scrollTop = 0;
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("mostra");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("mostra"), 4200);
+}
+function aggiornaSaldo(){
+  const p = stato.persone[ioId()];
+  $("#pill-stelle-testo").textContent = p.saldo + (p.saldo === 1 ? " Stella" : " Stelle");
+  $("#profilo-saldo").textContent = "Le tue Stelle: " + p.saldo;
+  $("#profilo-impegnate").textContent = p.impegnate > 0
+    ? "★ " + p.impegnate + (p.impegnate === 1 ? " Stella impegnata" : " Stelle impegnate") +
+      " nelle tue richieste aperte: passano a chi ti aiuta, a lavoro confermato."
+    : "Nessuna Stella impegnata in questo momento.";
+  $("#saldo-pubblica").textContent = "★ " + p.saldo + " disponibili" +
+    (p.impegnate ? " · " + p.impegnate + " impegnate" : "");
+  aggiornaPersonaUI();
+}
+function aggiornaPersonaUI(){
+  $$("[data-persona]").forEach(b => {
+    const id = b.dataset.persona;
+    b.setAttribute("aria-pressed", String(id === ioId()));
+    b.querySelectorAll(".punto-nonletti").forEach(x => x.remove());
+    const n = nonLettiPersona(id) + notifichePersona(id).length;
+    if (id !== ioId() && n > 0) {
+      const badge = document.createElement("span");
+      badge.className = "punto-nonletti"; badge.textContent = n;
+      badge.setAttribute("aria-label", n + " novità non lette");
+      b.appendChild(badge);
+    }
+  });
+  const nonLetti = nonLettiPersona(ioId()) + notifichePersona(ioId()).length;
+  const badge = $("#conta-nonletti");
+  badge.hidden = nonLetti === 0; badge.textContent = nonLetti;
+  $("#apri-inbox").setAttribute("aria-label",
+    "Apri le conversazioni di " + io().breve + (nonLetti ? ", " + nonLetti + " novità non lette" : ""));
+  $("#profilo-avatar").textContent = io().iniziali;
+  $("#profilo-nome").textContent = io().nome + " · " + io().comuneCasa;
+  $("#profilo-badge").textContent = io().badge;
+  $("#profilo-passa").textContent = "Passa a " + PERSONE[altroGiocabileId()].breve;
+  $("#inbox-titolo").textContent = "Conversazioni di " + io().breve;
+  $("#agenda-sottotitolo").textContent = "Agenda di " + io().breve +
+    ": aiuti che dai e aiuti che ricevi, senza sovrapposizioni con l'altra persona.";
+}
+function renderTutto(){
+  aggiornaSaldo(); aggiornaEtichetteComune();
+  renderBacheca(); renderMasti(); renderAgenda(); renderInbox();
+}
+function passaPersona(id, opzioni){
+  if (!PERSONE[id] || id === ioId()) return;
+  stato.personaAttiva = id; salva();
+  mostraFormControproposta = false;
+  renderTutto();
+  const novita = notifichePersona(id);
+  const nonLetti = nonLettiPersona(id);
+  if (contestoChat && contestoChat.partecipanti.includes(id) && schermataCorrente === "chat") {
+    apriChat(contestoChat);
+  } else if (contestoChat && !contestoChat.partecipanti.includes(id) &&
+      ["chat","recensione","segnala"].includes(schermataCorrente)) {
+    contestoChat = null; vai("inbox");
+  } else if (schermataCorrente === "dettaglio-appuntamento") {
+    const a = stato.appuntamenti.find(x => x.id === dettaglioAppuntamentoId);
+    if (a && a.partecipanti.includes(id)) renderDettaglioAppuntamento(); else vai("agenda");
+  } else if (schermataCorrente === "inbox") {
+    renderInbox();
+  }
+  if (!(opzioni && opzioni.silenzioso)) {
+    toast("Ora stai usando come " + io().nome + " · ★ " + saldoIo() + " Stelle" +
+      (novita.length || nonLetti
+        ? ". Hai " + (novita.length + nonLetti) + " novità: " +
+          (novita[0] ? novita[0].testo : "messaggi non letti in Conversazioni.")
+        : ". Nessuna novità in attesa."));
+  }
+}
+function statoAccordoLabel(conv){
+  if (conv.statoLavoro === "chiuso") return "✓ Lavoro completato";
+  if (conv.statoLavoro === "finito") return "🏁 Finito, da confermare";
+  if (appuntamentoChat(conv.id)) return "📅 Appuntamento confermato";
+  if (conv.proposta && conv.proposta.stato === "in-attesa")
+    return conv.proposta.da === ioId() ? "⏳ Proposta inviata" : "🕐 Proposta da rispondere";
+  return "💬 Da concordare";
+}
+function renderInbox(){
+  if (!$("#inbox-lista")) return;
+  const notifiche = notifichePersona(ioId());
+  $("#inbox-notifiche").innerHTML = notifiche.length
+    ? '<h2 class="gruppo-risultati">🔔 Novità per ' + esc(io().breve) + '</h2>' +
+      notifiche.slice(0,5).map(n =>
+        '<button type="button" class="notifica-riga" data-notifica="' + n.id + '">' +
+        '<span class="corpo"><b>' + esc(n.testo) + '</b><small>' + esc(n.ora) +
+        ' · tocca per aprire</small></span><span class="freccia" aria-hidden="true">›</span></button>').join("")
+    : "";
+  $$("[data-notifica]").forEach(b => b.onclick = () => {
+    const n = stato.notifiche.find(x => x.id === b.dataset.notifica);
+    if (!n) return;
+    n.letta = true; salva(); aggiornaPersonaUI();
+    const conv = n.convId ? stato.conversazioni[n.convId] : null;
+    if (conv) apriChat(conv); else renderInbox();
+  });
+  const convs = Object.values(stato.conversazioni)
+    .filter(c => c.partecipanti.includes(ioId()))
+    .sort((a,b) => (b.aggiornata || 0) - (a.aggiornata || 0));
+  $("#inbox-sottotitolo").textContent = "Messaggi, proposte di orario e novità per " + io().breve +
+    ". Passa all'altra persona in alto per rispondere come lei.";
+  $("#inbox-lista").innerHTML = convs.length ? convs.map(conv => {
+    const altro = controparteId(conv);
+    const ultimo = [...conv.messaggi].reverse().find(m => m.tipo !== "proposta") || conv.messaggi[conv.messaggi.length-1];
+    const nonLetti = conv.messaggi.filter(m => m.da !== ioId() && m.da !== "sistema" &&
+      !(m.lettoDa || []).includes(ioId())).length;
+    const anteprima = ultimo
+      ? (ultimo.da === "sistema" ? ultimo.testo
+        : (ultimo.da === ioId() ? "Tu: " : breveDi(ultimo.da) + ": ") + (ultimo.testo || "Proposta di orario"))
+      : "Nessun messaggio";
+    return '<button type="button" class="conversazione-riga' + (nonLetti ? " nonletta" : "") +
+      '" data-conversazione="' + conv.id + '">' +
+      '<span class="avatar" aria-hidden="true">' + iniziali(nomeDi(altro)) + '</span>' +
+      '<span class="corpo"><b>' + esc(nomeDi(altro)) + '</b> · ' + esc(conv.lavoro) +
+      '<small>' + esc(anteprima) + '</small><small><b>' + esc(statoAccordoLabel(conv)) + '</b></small></span>' +
+      (nonLetti ? '<span class="badge-nonletti" aria-label="' + nonLetti + ' messaggi non letti">' + nonLetti + '</span>' : "") +
+      '</button>';
+  }).join("")
+  : vuotoHtml("Nessuna conversazione per " + io().breve + ". Contatta un vicino o un Masto dalla Bacheca.", false);
+  $$("[data-conversazione]").forEach(b => b.onclick = () => {
+    const conv = stato.conversazioni[b.dataset.conversazione];
+    if (conv) apriChat(conv);
+  });
+}
+
+/* ---------- Ricerca e filtri ---------- */
+const normalizza = t => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function corrispondeRicerca(testo, ricerca){
+  const q = normalizza(ricerca).trim();
+  if (!q) return true;
+  const hay = normalizza(testo);
+  return q.split(/\s+/).every(parola => hay.includes(parola));
+}
+function testoAnnuncio(a){
+  return [a.titolo, a.descrizione, a.autore, a.comune, a.categoria || "", a.servizioNome || "",
+    a.tipo === "masto" ? "masto professionisti" : "vicini aiuto stelle"].join(" ");
+}
+function testoMasto(m){
+  return [m.nome, m.categoria, m.comune, m.servizi, (m.competenze || []).join(" "), m.abilitato || "",
+    m.verificato ? "verificato" : "in verifica"].join(" ");
+}
+function badgeVerifica(m){
+  return m.verificato
+    ? '<span class="badge verde">✓ Verificato</span>'
+    : '<span class="badge in-verifica">◷ In verifica</span>';
+}
+function azzeraFiltriBacheca(){
+  ricercaBacheca = ""; zonaBacheca = ""; oggiBacheca = false;
+  $("#cerca-bacheca").value = ""; $("#pulisci-bacheca").hidden = true;
+  $("#oggi-bacheca").setAttribute("aria-pressed","false");
+  macroSel = ""; categoriaSel = ""; mostraAltriServizi = false; renderMacro();
+}
+function azzeraFiltriMasti(){
+  ricercaMasti = ""; zonaMasti = ""; filtroMasti = "Tutti"; soloVerificati = false; oggiMasti = false;
+  $("#cerca-masti").value = ""; $("#pulisci-masti").hidden = true;
+  $$("[data-scorciatoia-masti]").forEach(c => c.setAttribute("aria-pressed","false"));
+  $("#solo-verificati").setAttribute("aria-pressed", "false");
+  $("#oggi-masti").setAttribute("aria-pressed", "false");
+}
+function metaRapida(x){
+  const oggi = (x.dispOffset ?? 2) === 0;
+  return '<div class="meta-rapida"><span class="meta-chip' + (oggi ? " libero" : "") + '">' +
+    (oggi ? '<span class="punto" aria-hidden="true"></span>' : "") +
+    (oggi ? "Disponibile " : "Primo libero ") + esc(disponibilitaLabel(x)) + '</span>' +
+    '<span class="meta-chip">📍 ' + esc(tempoStimato(x.comune)) + ' (demo)</span></div>';
+}
+
+
+/* ---------- Catalogo lavoretti ---------- */
+const TIPO_SERVIZIO = {
+  vicino:{label:"Vicino con Stelle", breve:"Vicino ★", icona:"🤝", chi:"Un vicino pratico, con le Stelle della community"},
+  masto:{label:"Masto tuttofare", breve:"Masto", icona:"🛠️", chi:"Un Masto tuttofare professionista"},
+  tecnico:{label:"Tecnico specializzato", breve:"Tecnico", icona:"🔧", chi:"Un tecnico specializzato del settore"},
+  abilitato:{label:"Serve tecnico abilitato", breve:"Solo abilitato", icona:"🛡️", chi:"Solo un tecnico abilitato, con le qualifiche previste"}
+};
+const STOP_RICERCA = new Set(["mi","il","lo","la","le","gli","un","una","uno","di","del","della","dei","a","da","in","con","per","su","che","e","o","si","serve","vorrei","cerco","aiuto","non"]);
+function tokenRicerca(q){
+  return normalizza(q).split(/[^a-z0-9]+/).filter(w => w && !STOP_RICERCA.has(w));
+}
+function punteggioServizio(s, query){
+  const q = normalizza(query).trim();
+  const token = tokenRicerca(query);
+  if (!token.length) return 0;
+  const nome = normalizza(s.nome), cat = normalizza(s.categoria), sin = normalizza(s.sinonimi), macro = normalizza(s.macro);
+  let punti = 0;
+  if (nome.includes(q)) punti += 60;
+  for (const w of token) {
+    if (nome.split(/[^a-z0-9]+/).includes(w)) punti += 14;
+    else if (nome.includes(w)) punti += 9;
+    else if (sin.split(/[^a-z0-9]+/).includes(w)) punti += 5;
+    else if (cat.includes(w)) punti += 4;
+    else if (sin.includes(w)) punti += 3;
+    else if (macro.includes(w)) punti += 2;
+    else punti -= 6;
+  }
+  return punti;
+}
+function cercaServizi(query){
+  return CATALOGO.map(s => ({s, punti:punteggioServizio(s, query)}))
+    .filter(x => x.punti > 0)
+    .sort((a,b) => b.punti - a.punti || a.s.nome.localeCompare(b.s.nome, "it"))
+    .map(x => x.s);
+}
+function serviziCategoria(cat){ return CATALOGO.filter(s => s.categoria === cat); }
+function categorieMacro(macro){
+  return [...new Set(CATALOGO.filter(s => s.macro === macro).map(s => s.categoria))];
+}
+function badgeTipoServizio(s, breve){
+  const t = TIPO_SERVIZIO[s.tipo];
+  return '<span class="badge tipo-' + s.tipo + '">' + t.icona + ' ' + (breve ? t.breve : t.label) + '</span>';
+}
+function rigaServizio(s, mostraCategoria){
+  const meta = (mostraCategoria ? esc(s.categoria) + ' · ' : '') + s.durataMin + ' min' +
+    (s.stelle ? ' · ★ ' + s.stelle + (s.stelle === 1 ? ' Stella' : ' Stelle') : ' · accordo in chat');
+  return '<button type="button" class="servizio-riga" data-servizio="' + s.id + '">' +
+    '<span class="serv-icona" aria-hidden="true">' + s.icona + '</span>' +
+    '<span class="serv-corpo"><b>' + esc(s.nome) + '</b>' +
+    '<span class="serv-meta"><span>' + meta + '</span>' + badgeTipoServizio(s, true) + '</span></span>' +
+    '<span class="freccia" aria-hidden="true">›</span></button>';
+}
+function poolEsecutori(){
+  const masti = MASTI.map(m => ({id:m.id, personId:m.personId || ("terzo:" + m.nome), nome:m.nome, ruolo:m.categoria, comune:m.comune, rating:m.rating,
+    recensioni:m.recensioni, verificato:m.verificato, dispOffset:m.dispOffset, slotOra:m.slotOra,
+    competenze:m.competenze || [], abilitato:m.abilitato || "", tipoChat:"masto", masto:m}));
+  const aiutanti = AIUTANTI.map(a => ({...a, personId:"terzo:" + a.nome, abilitato:"", masto:null}));
+  const marco = {id:"marco", personId:"marco", nome:"Marco Esposito", ruolo:"Vicino tuttofare",
+    comune:"Vico Equense", rating:4.9, recensioni:17, verificato:true, dispOffset:0, slotOra:"17:30",
+    tipoChat:"vicini", abilitato:"", masto:null,
+    competenze:["Falegnameria, mobili e montaggi","Montaggio mensole","Montaggio libreria in legno",
+      "Traslochi, consegne e trasporti","Giardino, balconi e terrazzi","Balconi, bricolage e altri interventi"]};
+  return [...masti, marco, ...aiutanti];
+}
+function esecutoriPerServizio(s){
+  const nomeN = normalizza(s.nome);
+  return poolEsecutori().filter(e => {
+    if (s.tipo === "abilitato" && !e.abilitato) return false;
+    if (s.tipo === "vicino" && e.tipoChat !== "vicini" && !e.masto) return false;
+    const tokenNome = new Set(nomeN.split(/[^a-z0-9]+/).filter(w => w.length > 3));
+    return e.competenze.some(c => {
+      if (c === s.categoria) return true;
+      const tokenComp = normalizza(c).split(/[^a-z0-9]+/).filter(w => w.length > 3);
+      return tokenComp.filter(w => tokenNome.has(w)).length >= 2;
+    });
+  }).sort((a,b) => punteggioUtilita(a) - punteggioUtilita(b));
+}
+function renderMacro(){
+  $("#macro-griglia").innerHTML = MACRO_GRUPPI.map(g => {
+    const n = CATALOGO.filter(s => s.macro === g.nome).length;
+    return '<button type="button" class="macro-card" data-macro="' + esc(g.nome) + '" aria-pressed="' + (macroSel === g.nome) + '">' +
+      '<span class="macro-icona" aria-hidden="true">' + g.icona + '</span><b>' + esc(g.nome) + '</b>' +
+      '<small>' + esc(g.descrizione) + '</small><span class="macro-conta">' + n + ' servizi</span></button>';
+  }).join("");
+  $$("[data-macro]").forEach(b => b.onclick = () => {
+    macroSel = macroSel === b.dataset.macro ? "" : b.dataset.macro;
+    categoriaSel = ""; mostraAltriServizi = false;
+    renderMacro(); renderCatalogoHome();
+    if (macroSel) $("#catalogo-home").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+}
+function collegaRigheServizio(root){
+  $$("[data-servizio]", root || document).forEach(b => b.onclick = () => apriServizio(b.dataset.servizio));
+}
+function renderCatalogoHome(){
+  const box = $("#catalogo-home");
+  const query = ricercaBacheca.trim();
+  if (query) {
+    const trovati = cercaServizi(query);
+    const mostrati = mostraAltriServizi ? trovati.slice(0, 18) : trovati.slice(0, 6);
+    const esecutori = trovati.length ? esecutoriPerServizio(trovati[0]).slice(0, 3) : [];
+    box.innerHTML = '<h2 class="gruppo-risultati">🧰 Servizi per «' + esc(query) + '» · ' + trovati.length + '</h2>' +
+      (mostrati.length ? mostrati.map(s => rigaServizio(s, true)).join("")
+        : '<div class="vuoto"><p>Nessun servizio del catalogo con queste parole. Prova a dirlo più semplice, ' +
+          'oppure pubblica la richiesta e descrivi il problema.</p>' +
+          '<button class="cta gialla" type="button" data-pubblica-libera>Pubblica la richiesta</button></div>') +
+      (trovati.length > mostrati.length
+        ? '<button class="cta chiara" type="button" data-mostra-altri style="margin-bottom:8px">Mostra altri servizi (' +
+          (trovati.length - mostrati.length) + ')</button>' : "") +
+      (esecutori.length ? '<h2 class="gruppo-risultati">👋 Chi può farlo vicino a te</h2>' +
+        esecutori.map(e => rigaEsecutore(e, trovati[0])).join("") : "") +
+      '<h2 class="gruppo-risultati">📋 Annunci e Masti pertinenti</h2>';
+  } else if (categoriaSel) {
+    const lista = serviziCategoria(categoriaSel);
+    const mostrati = mostraAltriServizi ? lista : lista.slice(0, 12);
+    box.innerHTML = '<button class="link-reset" type="button" data-catalogo-indietro style="margin:0 0 6px">‹ Tutte le categorie</button>' +
+      '<h2 class="catalogo-titolo">' + esc(lista[0] ? lista[0].icona : "") + ' ' + esc(categoriaSel) + '</h2>' +
+      '<p class="contatore">' + lista.length + ' servizi · tocca quello che ti serve</p>' +
+      mostrati.map(s => rigaServizio(s, false)).join("") +
+      (lista.length > mostrati.length
+        ? '<button class="cta chiara" type="button" data-mostra-altri style="margin-bottom:8px">Mostra tutti i ' + lista.length + ' servizi</button>' : "");
+  } else if (macroSel) {
+    const cats = categorieMacro(macroSel);
+    box.innerHTML = '<h2 class="catalogo-titolo">' + esc(macroSel) + '</h2>' +
+      '<p class="contatore">' + CATALOGO.filter(s => s.macro === macroSel).length +
+      ' servizi in ' + cats.length + ' categorie · scegli la categoria</p>' +
+      cats.map(c => {
+        const lista = serviziCategoria(c);
+        return '<button type="button" class="categoria-riga" data-categoria="' + esc(c) + '">' +
+          '<span class="serv-icona" aria-hidden="true">' + lista[0].icona + '</span><b>' + esc(c) + '</b>' +
+          '<span class="conta">' + lista.length + '</span><span class="freccia" aria-hidden="true">›</span></button>';
+      }).join("");
+  } else {
+    const cats = [...new Set(CATALOGO.map(s => s.categoria))];
+    box.innerHTML = '<h2 class="catalogo-titolo">Catalogo lavoretti</h2>' +
+      '<p class="contatore">' + CATALOGO.length + ' servizi in ' + cats.length +
+      ' categorie: scrivi il problema come lo dici in casa, o sfoglia qui sotto.</p>' +
+      cats.map(c => {
+        const lista = serviziCategoria(c);
+        return '<button type="button" class="categoria-riga" data-categoria="' + esc(c) + '">' +
+          '<span class="serv-icona" aria-hidden="true">' + lista[0].icona + '</span><b>' + esc(c) + '</b>' +
+          '<span class="conta">' + lista.length + '</span><span class="freccia" aria-hidden="true">›</span></button>';
+      }).join("");
+  }
+  collegaRigheServizio(box);
+  $$("[data-categoria]", box).forEach(b => b.onclick = () => {
+    categoriaSel = b.dataset.categoria; mostraAltriServizi = false; renderCatalogoHome();
+    box.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  const indietro = $("[data-catalogo-indietro]", box);
+  if (indietro) indietro.onclick = () => { categoriaSel = ""; renderCatalogoHome(); };
+  const altri = $("[data-mostra-altri]", box);
+  if (altri) altri.onclick = () => { mostraAltriServizi = true; renderCatalogoHome(); };
+  const libera = $("[data-pubblica-libera]", box);
+  if (libera) libera.onclick = () => {
+    servizioPubblica = null; aggiornaBannerServizio();
+    $("#titolo").value = query; $("#descrizione").value = "";
+    vai("pubblica");
+  };
+  collegaEsecutori(box);
+}
+function rigaEsecutore(e, servizio){
+  return '<div class="esecutore-riga"><div class="avatar" aria-hidden="true">' + iniziali(e.nome) + '</div>' +
+    '<div class="corpo"><b>' + esc(e.nome) + '</b> ' +
+    (e.verificato ? '<span class="badge verde">✓ Verificato</span>' : '<span class="badge in-verifica">◷ In verifica</span>') +
+    (e.abilitato ? ' <span class="badge tipo-abilitato">🛡️ ' + esc(e.abilitato) + '</span>' : "") +
+    '<small>' + esc(e.ruolo) + ' · ' + esc(e.comune) + ' · ★ ' + e.rating.toFixed(1) +
+    ' (' + e.recensioni + ') · primo libero ' + esc(disponibilitaLabel(e)) + ' (demo)</small></div>' +
+    (e.personId === ioId()
+      ? '<span class="badge sei-tu">Sei tu, ' + esc(io().breve) + '</span>'
+      : '<button class="cta ' + (e.tipoChat === "vicini" ? "gialla" : "blu") + '" type="button" data-contatta-esecutore="' +
+        e.id + '" data-servizio-id="' + (servizio ? servizio.id : "") + '">Contatta</button>') + '</div>';
+}
+function collegaEsecutori(root){
+  $$("[data-contatta-esecutore]", root || document).forEach(b => b.onclick = () => {
+    const e = poolEsecutori().find(x => x.id === b.dataset.contattaEsecutore);
+    const s = CATALOGO.find(x => x.id === b.dataset.servizioId) || null;
+    if (e) contattaEsecutore(e, s);
+  });
+}
+function chiaveConversazione(partecipanti, lavoro, annuncioId, servizioId){
+  return "conv-" + [...partecipanti].sort().join("-") + "-" +
+    (annuncioId || servizioId || normalizza(lavoro).replace(/[^a-z0-9]+/g,"-").slice(0,40));
+}
+function creaConversazione(campi){
+  const id = campi.id || chiaveConversazione(campi.partecipanti, campi.lavoro, campi.annuncioId, campi.servizioId);
+  if (stato.conversazioni[id]) return stato.conversazioni[id];
+  const conv = {id, proposta:null, statoLavoro:"contatto", finitoDa:null, recensione:null,
+    aggiornata:Date.now(), messaggi:[{id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:oraAdesso(),
+      lettoDa:[ioId()],
+      testo:"💬 Conversazione aperta da " + io().nome + " per «" + campi.lavoro +
+        "». Accordatevi qui: giorno, ora e durata finiscono in agenda per entrambi."}],
+    ...campi};
+  stato.conversazioni[id] = conv;
+  const altro = controparteId(conv);
+  notifica(altro, io().nome + " ti ha contattato per «" + campi.lavoro + "».", id);
+  salva(); aggiornaPersonaUI();
+  return conv;
+}
+function contattaEsecutore(e, s){
+  if (e.personId === ioId()) { toast("Sei tu, " + io().breve + ": passa all'altra persona per contattarti."); return; }
+  const lavoro = s ? s.nome : "Richiesta " + e.ruolo.toLowerCase();
+  const stelle = (s && s.tipo === "vicino" && e.tipoChat === "vicini") ? (s.stelle || 2) : 0;
+  const conv = creaConversazione({
+    partecipanti:[ioId(), e.personId], richiedenteId:ioId(), aiutanteId:e.personId,
+    tipo:stelle ? "vicini" : "masto", stelle, stelleImpegnate:false,
+    annuncioId:null, mastoId:e.masto ? e.masto.id : null, servizioId:s ? s.id : null,
+    lavoro, categoria:s ? s.categoria : e.ruolo, comune:e.comune
+  });
+  apriChat(conv);
+}
+function apriServizio(id){
+  const s = CATALOGO.find(x => x.id === id);
+  if (!s) return;
+  servizioCorrenteId = id;
+  const t = TIPO_SERVIZIO[s.tipo];
+  const esecutori = esecutoriPerServizio(s);
+  $("#sv-sottotitolo").textContent = s.macro + " · " + s.categoria;
+  $("#servizio-corpo").innerHTML =
+    '<div class="card"><div class="card-top"><span class="badge">' + s.icona + ' ' + esc(s.categoria) + '</span>' +
+    badgeTipoServizio(s) + '</div>' +
+    '<h2 style="font-size:1.5rem;margin-bottom:8px">' + esc(s.nome) + '</h2>' +
+    '<p>Intervento del catalogo trovaMasto: descrivi il problema in chat o nella richiesta, ' +
+    'concordate giorno e ora e l\'appuntamento finisce in agenda per entrambi, senza sovrapposizioni.</p>' +
+    '<ul class="info-righe" style="margin-top:12px">' +
+    '<li><b>Chi può farlo</b><span>' + esc(t.chi) + '</span></li>' +
+    '<li><b>Durata stimata</b><span>circa ' + s.durataMin + ' min (indicativa)</span></li>' +
+    '<li><b>' + (s.stelle ? "Stelle suggerite" : "Come si concorda") + '</b><span>' +
+    (s.stelle ? "★ " + s.stelle + " Stelle, modificabili nella richiesta" : "Accordo in chat protetta, niente pagamenti in app") +
+    '</span></li></ul></div>' +
+    (s.nota ? '<div class="avviso-sicurezza' + (s.tipo === "abilitato" ? " rosso" : "") +
+      '"><span class="scudo" aria-hidden="true">🛡️</span><span>' + esc(s.nota) + '</span></div>' : "") +
+    '<div class="card"><h3 style="margin-bottom:6px">Cosa preparare</h3><p>' +
+    esc(PREPARA_CATEGORIA[s.categoria] || "Foto del problema e una descrizione chiara.") + '</p></div>' +
+    '<button class="cta gialla" type="button" id="sv-pubblica">Pubblica richiesta già compilata</button>' +
+    '<h2 class="gruppo-risultati" id="sv-esecutori-titolo">👋 Chi può farlo vicino a te</h2>' +
+    (esecutori.length
+      ? esecutori.slice(0, 4).map(e => rigaEsecutore(e, s)).join("")
+      : '<div class="vuoto"><img src="assets/mascotte.webp" alt=""><p>Nella demo nessun esecutore di esempio copre ancora questo servizio. ' +
+        'Pubblica la richiesta: è così che la bacheca trova la persona giusta.</p></div>') +
+    '<button class="cta chiara" type="button" id="sv-trova" style="margin-top:6px">Trova chi lo fa</button>';
+  $("#sv-pubblica").onclick = () => precompilaPubblica(s);
+  $("#sv-trova").onclick = () => {
+    if (esecutori.length) $("#sv-esecutori-titolo").scrollIntoView({behavior:"smooth", block:"start"});
+    else { toast("Nessun esecutore demo per questo servizio: pubblica la richiesta."); precompilaPubblica(s); }
+  };
+  collegaEsecutori($("#servizio-corpo"));
+  vai("servizio");
+}
+function aggiornaBannerServizio(){
+  const b = $("#pubblica-servizio");
+  if (!servizioPubblica) { b.hidden = true; b.innerHTML = ""; return; }
+  const s = servizioPubblica;
+  b.hidden = false;
+  b.innerHTML = '<span class="serv-icona" aria-hidden="true">' + s.icona + '</span><span><b>' + esc(s.nome) +
+    '</b> · ' + esc(s.categoria) + '<br>' + badgeTipoServizio(s) +
+    (s.nota ? '<br><small>' + esc(s.nota) + '</small>' : "") + '</span>';
+}
+function precompilaPubblica(s){
+  servizioPubblica = s;
+  const tipo = s.tipo === "vicino" ? "vicini" : "masto";
+  impostaTipoPubblica(tipo);
+  $("#titolo").value = s.nome.slice(0, 70);
+  $("#comune").value = comuneIo();
+  const selCat = $("#categoria");
+  if (![...selCat.options].some(o => o.value === s.categoria)) {
+    const o = document.createElement("option"); o.textContent = s.categoria; selCat.appendChild(o);
+  }
+  selCat.value = s.categoria;
+  $("#descrizione").value = "Cerco aiuto per: " + s.nome.toLowerCase() + ". " +
+    (PREPARA_CATEGORIA[s.categoria] || "") + " Concordiamo giorno e ora in chat protetta.";
+  if (tipo === "vicini") {
+    stelleScelte = Math.min(4, Math.max(1, s.stelle || 2));
+    $$("#scelta-stelle button").forEach(b =>
+      b.setAttribute("aria-pressed", String(+b.dataset.stelle === stelleScelte)));
+  }
+  aggiornaBannerServizio(); aggiornaSaldo();
+  vai("pubblica");
+  toast("Richiesta precompilata dal catalogo: controlla e pubblica.");
+}
+
+/* ---------- Bacheca ---------- */
+function tuttiAnnunci(){
+  return [...stato.annunci, ...ANNUNCI_SEED].map(a => ({...a, mio:a.autoreId === ioId()}));
+}
+function conversazioneAnnuncio(annuncioId){
+  return Object.values(stato.conversazioni).find(c => c.annuncioId === annuncioId &&
+    c.partecipanti.includes(ioId())) || null;
+}
+function cardAnnuncio(a){
+  const completato = stato.completatiAnnunci.includes(a.id);
+  const badgeStelle = a.tipo === "masto"
+    ? '<span class="badge stelle">' + esc(a.categoria || "Masto") + '</span>'
+    : '<span class="badge stelle">★ ' + a.stelle + (a.stelle === 1 ? " Stella" : " Stelle") + '</span>';
+  const badgeTuo = a.mio ? '<span class="badge tuo">Annuncio di ' + esc(io().breve) + '</span>' : "";
+  let cta;
+  if (completato) cta = '<button class="cta chiara" type="button" disabled>✓ Lavoro completato</button>';
+  else if (a.mio) cta = conversazioneAnnuncio(a.id)
+    ? '<button class="cta blu" type="button" data-chat-annuncio="' + a.id + '">Apri la chat</button>'
+    : '<button class="cta chiara" type="button" data-inbox-annuncio="' + a.id + '">In attesa di risposte</button>';
+  else if (a.tipo === "masto") cta = '<button class="cta gialla" type="button" data-chat-annuncio="' + a.id + '">Rispondi come Masto</button>';
+  else cta = '<button class="cta gialla" type="button" data-chat-annuncio="' + a.id + '">Aiuta il vicino</button>';
+  return '<article class="card card-cliccabile" data-dettaglio-annuncio="' + a.id + '"><div class="card-top">' +
+    '<span class="comune">' + pinSvg + esc(a.comune) + '</span>' + badgeTuo + badgeStelle + '</div>' +
+    '<button type="button" class="titolo-card" data-dettaglio-annuncio="' + a.id +
+    '" aria-label="Apri il dettaglio: ' + esc(a.titolo) + '"><h3>' + esc(a.titolo) + '</h3></button>' +
+    '<p>' + esc(a.descrizione) + '</p>' +
+    '<p class="meta">' + esc(a.autore) + ' · ' + esc(a.quando) + '</p>' + metaRapida(a) +
+    '<div class="azioni-doppie"><button class="cta chiara" type="button" data-dettaglio-annuncio="' + a.id + '">Dettagli</button>' +
+    cta + '</div></article>';
+}
+function renderBacheca(){
+  const zona = zonaBacheca;
+  const annunci = tuttiAnnunci().filter(a =>
+    (!zona || a.comune === zona) && (!oggiBacheca || (a.dispOffset ?? 2) === 0) &&
+    corrispondeRicerca(testoAnnuncio(a), ricercaBacheca))
+    .sort((x,y) => punteggioUtilita(x) - punteggioUtilita(y));
+  const vicini = annunci.filter(a => a.tipo === "vicini");
+  const richiesteMasti = annunci.filter(a => a.tipo === "masto");
+  const mastiZona = MASTI.filter(m =>
+    (!zona || m.comune === zona) && (!oggiBacheca || (m.dispOffset ?? 2) === 0) &&
+    corrispondeRicerca(testoMasto(m), ricercaBacheca))
+    .sort((x,y) => punteggioUtilita(x) - punteggioUtilita(y));
+  const filtriAttivi = ricercaBacheca.trim() || zona || oggiBacheca;
+  $("#titolo-risultati-bacheca").textContent = ricercaBacheca.trim()
+    ? 'Risultati per «' + ricercaBacheca.trim() + '»'
+    : oggiBacheca ? "Disponibili oggi vicino a " + comuneIo()
+    : "Vicino a te · " + comuneIo();
+  $("#contatore-bacheca").textContent =
+    vicini.length + (vicini.length === 1 ? " richiesta tra vicini" : " richieste tra vicini") + " · " +
+    richiesteMasti.length + (richiesteMasti.length === 1 ? " richiesta ai Masti" : " richieste ai Masti") + " · " +
+    mastiZona.length + " Masti" + (zona ? " a " + zona : " in Penisola, ordinati per vicinanza e disponibilità") +
+    (ricercaBacheca.trim() ? ' per «' + ricercaBacheca.trim() + '»' : "") + " (demo)";
+  $("#feed-vicini").innerHTML = vicini.length ? vicini.map(cardAnnuncio).join("")
+    : vuotoHtml(filtriAttivi
+        ? "Nessuna richiesta tra vicini con questi filtri. Prova un'altra parola o un'altra zona."
+        : "Nessuna richiesta tra vicini in questa zona, per ora. Pubblica tu la prima!", !!filtriAttivi);
+  const verificatiZona = mastiZona.filter(m => m.verificato).length;
+  $("#feed-masti").innerHTML =
+    (richiesteMasti.length ? '<h2 style="font-size:1.15rem;margin-bottom:12px">Richieste ai Masti</h2>' +
+      richiesteMasti.map(cardAnnuncio).join("") : "") +
+    '<h2 style="font-size:1.15rem;margin:6px 0 12px">Masti' + (zona ? " a " + esc(zona) : " in Penisola") +
+    ' · ' + verificatiZona + ' verificati</h2>' +
+    (mastiZona.length ? mastiZona.map(cardMasto).join("")
+      : vuotoHtml(filtriAttivi
+          ? "Nessun Masto con questi filtri. Prova un'altra parola o un'altra zona."
+          : "Nessun Masto di esempio in questa zona: guarda l'elenco completo nella sezione Masti.", !!filtriAttivi));
+  collegaBottoniChat();
+  renderCatalogoHome();
+}
+function vuotoHtml(testo, conReset){
+  return '<div class="vuoto"><img src="assets/mascotte.webp" alt=""><p>' + esc(testo) + '</p>' +
+    (conReset ? '<button class="cta blu" type="button" data-reset-filtri>Mostra tutto</button>' : "") + '</div>';
+}
+function impostaFeed(feed){
+  feedBacheca = feed;
+  $("#switch-vicini").setAttribute("aria-pressed", feed === "vicini");
+  $("#switch-masti").setAttribute("aria-pressed", feed === "masti");
+  $("#feed-vicini").hidden = feed !== "vicini";
+  $("#feed-masti").hidden = feed !== "masti";
+}
+
+/* ---------- Masti ---------- */
+function cardMasto(m){
+  const extra = stato.recensioniMasti[m.id] || 0;
+  return '<article class="card card-cliccabile" data-dettaglio-masto="' + m.id + '"><div class="masto-head">' +
+    '<div class="avatar" aria-hidden="true">' + iniziali(m.nome) + '</div>' +
+    '<div class="info"><button type="button" class="titolo-card" data-dettaglio-masto="' + m.id +
+    '" aria-label="Apri il profilo di ' + esc(m.nome) + '"><h3>' + esc(m.nome) + '</h3></button>' +
+    '<p class="categoria">' + esc(m.categoria) + ' · ' + esc(m.comune) +
+    ' &nbsp;' + badgeVerifica(m) + '</p>' +
+    '<p class="rating"><span class="stelle-icone">★★★★★</span> ' + m.rating.toFixed(1) +
+    ' <span>(' + (m.recensioni + extra) + ' recensioni)</span></p></div></div>' +
+    '<p class="servizi">' + esc(m.servizi) + '</p>' +
+    (m.abilitato ? '<p style="margin-top:9px"><span class="badge tipo-abilitato">🛡️ ' + esc(m.abilitato) + '</span></p>' : "") +
+    '<div class="tag-competenze">' + (m.competenze || []).slice(0,4).map(c => '<span>' + esc(c) + '</span>').join("") + '</div>' +
+    metaRapida(m) +
+    '<div class="azioni-doppie">' +
+    '<button class="cta chiara" type="button" data-dettaglio-masto="' + m.id + '">Vedi profilo</button>' +
+    (m.personId === ioId()
+      ? '<button class="cta gialla" type="button" data-apri-inbox>Sei tu · Conversazioni</button>'
+      : '<button class="cta blu" type="button" data-chat-masto="' + m.id + '">Contatta</button>') +
+    '</div></article>';
+}
+function renderMasti(){
+  const lista = MASTI.filter(m =>
+    (filtroMasti === "Tutti" || m.categoria === filtroMasti) &&
+    (!zonaMasti || m.comune === zonaMasti) &&
+    (!soloVerificati || m.verificato) &&
+    (!oggiMasti || (m.dispOffset ?? 2) === 0) &&
+    corrispondeRicerca(testoMasto(m), ricercaMasti))
+    .sort((x,y) => punteggioUtilita(x) - punteggioUtilita(y));
+  $("#titolo-risultati-masti").textContent = ricercaMasti.trim()
+    ? 'Risultati per «' + ricercaMasti.trim() + '»'
+    : filtroMasti !== "Tutti" ? filtroMasti + " vicino a " + comuneIo()
+    : oggiMasti ? "Disponibili oggi vicino a " + comuneIo()
+    : "Primi liberi vicino a te · " + comuneIo();
+  const verificati = lista.filter(m => m.verificato).length;
+  const dove = (zonaMasti ? " a " + zonaMasti : " in Penisola Sorrentina") +
+    (filtroMasti === "Tutti" ? "" : " · " + filtroMasti) +
+    (ricercaMasti.trim() ? ' per «' + ricercaMasti.trim() + '»' : "");
+  $("#contatore-masti").textContent = soloVerificati
+    ? lista.length + (lista.length === 1 ? " Masto verificato" : " Masti verificati") + dove + " (demo)"
+    : lista.length + (lista.length === 1 ? " Masto" : " Masti") + dove +
+      " · " + verificati + (verificati === 1 ? " verificato" : " verificati") + " (demo)";
+  $("#lista-masti").innerHTML = lista.length ? lista.map(cardMasto).join("")
+    : vuotoHtml("Nessun Masto con questi filtri. Prova un'altra parola, zona o categoria.", true);
+  collegaBottoniChat();
+}
+
+
+
+function contestoDaAnnuncio(a){
+  const esistente = conversazioneAnnuncio(a.id);
+  if (esistente) return esistente;
+  if (a.autoreId === ioId()) return null;
+  return creaConversazione({
+    partecipanti:[ioId(), a.autoreId], richiedenteId:a.autoreId, aiutanteId:ioId(),
+    tipo:a.tipo, stelle:a.stelle || 0, stelleImpegnate:a.tipo === "vicini",
+    annuncioId:a.id, mastoId:null, servizioId:a.servizioId || null,
+    lavoro:a.titolo, categoria:a.categoria || "Aiuto tra vicini", comune:a.comune
+  });
+}
+function contestoDaMasto(m){
+  if (m.personId === ioId()) return null;
+  const altro = m.personId || ("terzo:" + m.nome);
+  return creaConversazione({
+    partecipanti:[ioId(), altro], richiedenteId:ioId(), aiutanteId:altro,
+    tipo:"masto", stelle:0, stelleImpegnate:false, annuncioId:null, mastoId:m.id,
+    servizioId:null, lavoro:"Richiesta " + m.categoria.toLowerCase(),
+    categoria:m.categoria, comune:m.comune
+  });
+}
+function apriDettaglioAnnuncio(id){
+  const a = tuttiAnnunci().find(x => x.id === id);
+  if (!a) return;
+  dettaglioAnnuncioId = id;
+  const completato = stato.completatiAnnunci.includes(a.id);
+  $("#da-sottotitolo").textContent = a.tipo === "masto" ? "Richiesta a un Masto" : "Bacheca di quartiere";
+  $("#da-badge").innerHTML = '<span class="comune">' + pinSvg + esc(a.comune) + '</span>' +
+    (a.mio ? '<span class="badge tuo">Annuncio di ' + esc(io().breve) + '</span>' : "") +
+    (a.tipo === "masto" ? '<span class="badge stelle">' + esc(a.categoria || "Masto") + '</span>'
+      : '<span class="badge stelle">★ ' + a.stelle + (a.stelle === 1 ? " Stella" : " Stelle") + '</span>');
+  $("#da-titolo").textContent = a.titolo;
+  $("#da-descrizione").textContent = a.descrizione;
+  $("#da-comune").textContent = a.comune + " · " + tempoStimato(a.comune) + " da " + comuneIo() + " (demo)";
+  $("#da-stelle-label").textContent = a.tipo === "masto" ? "Accordo" : "Stelle";
+  $("#da-stelle").textContent = a.tipo === "masto" ? "In chat, nessuna Stella"
+    : "★ " + a.stelle + " impegnate da " + nomeDi(a.autoreId) + ", trasferite a lavoro confermato";
+  $("#da-autore").textContent = a.autore + (a.mio ? " (stai usando come " + io().breve + ")" : "");
+  $("#da-quando").textContent = a.quando + " · primo libero " + disponibilitaLabel(a);
+  const cta = $("#da-cta");
+  cta.disabled = completato;
+  cta.textContent = completato ? "✓ Lavoro completato"
+    : a.mio ? (conversazioneAnnuncio(a.id) ? "Apri la chat" : "In attesa di risposte · Conversazioni")
+    : a.tipo === "masto" ? "Rispondi come Masto" : "Aiuta il vicino";
+  vai("dettaglio-annuncio");
+}
+function apriDettaglioMasto(id, origine){
+  const m = MASTI.find(x => x.id === id);
+  if (!m) return;
+  dettaglioMastoId = id;
+  dettaglioMastoOrigine = origine || "masti";
+  const extra = stato.recensioniMasti[m.id] || 0;
+  $("#dm-avatar").textContent = iniziali(m.nome);
+  $("#dm-nome").textContent = m.nome + (m.personId === ioId() ? " (sei tu)" : "");
+  $("#dm-categoria").textContent = m.categoria + " · " + m.comune;
+  $("#dm-badge").innerHTML = badgeVerifica(m) +
+    (m.abilitato ? ' <span class="badge tipo-abilitato">🛡️ ' + esc(m.abilitato) + '</span>' : "");
+  $("#dm-rating").innerHTML = '<span class="stelle-icone">★★★★★</span> ' + m.rating.toFixed(1) +
+    ' <span>(' + (m.recensioni + extra) + ' recensioni)</span>';
+  $("#dm-servizi").textContent = m.servizi;
+  $("#dm-comune").textContent = m.comune + " e dintorni · primo libero " + disponibilitaLabel(m);
+  $("#dm-recensioni-conto").textContent = (m.recensioni + extra) + " recensioni di esempio";
+  $("#dm-recensioni").innerHTML = (m.recensioniEsempio || []).map(r =>
+    '<p style="line-height:1.55;margin-bottom:10px"><b>' + "★".repeat(r.stelle) + '</b> ' +
+    esc(r.testo) + '<br><span class="meta">' + esc(r.autore) + '</span></p>').join("") ||
+    '<p class="meta">Nessuna recensione di esempio.</p>';
+  $("#dm-contatta").textContent = m.personId === ioId()
+    ? "Sei tu, " + io().breve + " · Vai alle conversazioni" : "Contatta in chat protetta";
+  vai("dettaglio-masto");
+}
+
+function collegaBottoniChat(){
+  $$("[data-dettaglio-annuncio]").forEach(b => b.onclick = () => apriDettaglioAnnuncio(b.dataset.dettaglioAnnuncio));
+  $$("[data-dettaglio-masto]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); apriDettaglioMasto(b.dataset.dettaglioMasto, "masti");
+  });
+  $$("[data-chat-annuncio]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const a = tuttiAnnunci().find(x => x.id === b.dataset.chatAnnuncio);
+    const conv = a && contestoDaAnnuncio(a);
+    if (conv) apriChat(conv); else vai("inbox");
+  });
+  $$("[data-inbox-annuncio]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    toast("Ancora nessuna risposta al tuo annuncio: passa a " + PERSONE[altroGiocabileId()].breve +
+      " e rispondi tu dalla Bacheca, come farebbe l'altra persona.");
+    vai("inbox");
+  });
+  $$("[data-apri-inbox]").forEach(b => b.onclick = e => { e.stopPropagation(); renderInbox(); vai("inbox"); });
+  $$("[data-chat-masto]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const m = MASTI.find(x => x.id === b.dataset.chatMasto);
+    const conv = m && contestoDaMasto(m);
+    if (conv) apriChat(conv); else vai("inbox");
+  });
+}
+
+/* ---------- Chat protetta a due persone ---------- */
+function messaggiChat(conv){ return conv.messaggi; }
+function propostaCorrente(){ return contestoChat ? contestoChat.proposta : null; }
+function appuntamentiAttivi(personaId){
+  return stato.appuntamenti.filter(a => a.stato === "confermato" &&
+    (!personaId || a.partecipanti.includes(personaId)));
+}
+function appuntamentoChat(convId){
+  return stato.appuntamenti.find(a => a.convId === convId &&
+    ["confermato","finito"].includes(a.stato)) || null;
+}
+function conflittiPer(inizio, durataMin, partecipanti, escludiId){
+  const fine = new Date(inizio.getTime() + durataMin * 60000);
+  const trovati = [];
+  partecipanti.filter(eGiocabile).forEach(personaId => {
+    appuntamentiAttivi(personaId).forEach(a => {
+      if (a.id === escludiId) return;
+      const ai = new Date(a.inizio), af = new Date(ai.getTime() + a.durataMin * 60000);
+      if (inizio < af && ai < fine) trovati.push({personaId, appuntamento:a});
+    });
+  });
+  return trovati;
+}
+function descrizioneConflitti(conflitti){
+  return conflitti.map(c => breveDi(c.personaId) + " è già impegnato: «" + c.appuntamento.titolo +
+    "» " + etichettaDataOra(new Date(c.appuntamento.inizio)) + "–" +
+    oraFine(new Date(c.appuntamento.inizio), c.appuntamento.durataMin)).join(". ") + ".";
+}
+function slotLiberiVicini(inizio, durataMin, conv, escludiId){
+  const liberi = [];
+  for (let g = 0; g < 8 && liberi.length < 3; g++) {
+    for (const ora of SLOT_ORARI) {
+      const candidato = new Date(inizio); candidato.setDate(candidato.getDate() + g);
+      const [h,m] = ora.split(":").map(Number); candidato.setHours(h,m,0,0);
+      if (candidato <= new Date()) continue;
+      if (g === 0 && candidato <= inizio) continue;
+      if (!conflittiPer(candidato, durataMin, conv.partecipanti, escludiId).length) liberi.push(candidato);
+      if (liberi.length >= 3) break;
+    }
+  }
+  return liberi;
+}
+function aggiungiSistema(conv, testo){
+  conv.messaggi.push({id:nuovoId("msg"), da:"sistema", tipo:"sistema", testo, ora:oraAdesso(), lettoDa:[ioId()]});
+  conv.aggiornata = Date.now();
+}
+function cardPropostaHtml(m){
+  const p = m.proposta;
+  const inizio = new Date(p.inizio);
+  const conv = contestoChat;
+  let azioni = "";
+  if (p.stato === "in-attesa" && conv && conv.proposta && conv.proposta.id === p.id) {
+    if (p.da === ioId()) {
+      const altro = controparteId(conv);
+      azioni = '<p class="meta">⏳ In attesa di risposta da ' + esc(nomeDi(altro)) + '.</p>' +
+        (eGiocabile(altro)
+          ? '<div class="azioni-doppie"><button class="cta blu" type="button" data-azione-proposta="passa">Passa a ' +
+            esc(breveDi(altro)) + ' per rispondere</button>' +
+            '<button class="cta chiara" type="button" data-azione-proposta="ritira">Ritira proposta</button></div>'
+          : '<p class="meta">Nella demo rispondono solo Marco e Antonio: ' + esc(nomeDi(altro)) +
+            ' è un personaggio di esempio e non risponderà da solo.</p>' +
+            '<button class="cta chiara" type="button" data-azione-proposta="ritira">Ritira proposta</button>');
+    } else if (p.a === ioId()) {
+      const conflitti = conflittiPer(inizio, p.durataMin, conv.partecipanti, p.riprogrammaId);
+      azioni = (conflitti.length
+        ? '<p class="meta" style="color:#8F1D16"><b>Non puoi accettare:</b> ' + esc(descrizioneConflitti(conflitti)) +
+          ' Controproponi un orario libero per entrambi.</p>'
+        : '<p class="meta">Libero per entrambi: accettando, finisce in agenda a tutti e due.</p>') +
+        '<div class="azioni-doppie"><button class="cta blu" type="button" data-azione-proposta="accetta"' +
+        (conflitti.length ? " disabled" : "") + '>Accetta</button>' +
+        '<button class="cta chiara" type="button" data-azione-proposta="contro">Controproponi</button></div>';
+    }
+  } else if (p.stato === "accettata") {
+    azioni = '<p class="meta">✓ Accettata: appuntamento in agenda per entrambi.</p>' +
+      '<button class="cta chiara" type="button" data-azione-proposta="agenda">Vedi in Agenda</button>';
+  } else if (p.stato === "superata") {
+    azioni = '<p class="meta">Sostituita da una controproposta.</p>';
+  } else if (p.stato === "ritirata") {
+    azioni = '<p class="meta">Proposta ritirata.</p>';
+  }
+  return '<div class="proposta-card"><span class="badge">' +
+    (p.riprogrammaId ? "Nuovo orario proposto" : "Proposta di " + esc(nomeDi(p.da))) + '</span>' +
+    '<b>' + esc(etichettaDataOra(inizio)) + '–' + esc(oraFine(inizio, p.durataMin)) + '</b>' +
+    '<span class="meta">Durata ' + esc(etichettaDurata(p.durataMin)) + ' · ' + esc(p.comune) +
+    (p.nota ? ' · ' + esc(p.nota) : '') + '</span>' + azioni + '</div>';
+}
+function renderGuidaChat(){
+  const conv = contestoChat, altro = controparteId(conv);
+  if (eGiocabile(altro)) {
+    const p = conv.proposta;
+    const attesa = p && p.stato === "in-attesa" && p.da === ioId();
+    $("#chat-guida").innerHTML = '<div class="guida-passaggio"><span>' +
+      (attesa
+        ? "<b>Proposta inviata.</b> Ora passa a " + esc(breveDi(altro)) +
+          " per rispondere: vedrà notifica, proposta e la sua agenda."
+        : "Stai scrivendo come <b>" + esc(io().breve) + "</b>. " + esc(breveDi(altro)) +
+          " vedrà messaggi e proposte quando passi al suo ruolo.") +
+      '</span><button type="button" id="chat-passa">Passa a ' + esc(breveDi(altro)) + '</button></div>';
+    $("#chat-passa").onclick = () => passaPersona(altro);
+  } else {
+    $("#chat-guida").innerHTML = '<div class="guida-passaggio"><span><b>' + esc(nomeDi(altro)) +
+      '</b> è un personaggio di esempio: nella demo rispondono solo Marco e Antonio, ' +
+      'nessuna risposta automatica. Per il giro completo usa la conversazione Marco ↔ Antonio.</span></div>';
+  }
+}
+function renderMessaggi(){
+  const conv = contestoChat;
+  const box = $("#messaggi");
+  box.innerHTML = conv.messaggi.map(m => {
+    if (m.tipo === "proposta") return '<div class="msg sistema">' + cardPropostaHtml(m) + '</div>';
+    if (m.da === "sistema")
+      return '<div class="msg sistema"><div class="bolla">' + esc(m.testo) + '</div></div>';
+    const mia = m.da === ioId();
+    const altro = controparteId(conv);
+    const letto = mia && eGiocabile(altro) && (m.lettoDa || []).includes(altro);
+    return '<div class="msg ' + (mia ? "mia" : "loro") + '"><div class="bolla">' + esc(m.testo) +
+      '<span class="ora">' + (mia ? "Tu · " : esc(breveDi(m.da)) + " · ") + esc(m.ora) +
+      (mia ? (letto ? ' · <span class="letto">✓✓ letto da ' + esc(breveDi(altro)) + '</span>' : ' · ✓ inviato') : '') +
+      '</span></div></div>';
+  }).join("");
+  $$("[data-azione-proposta]").forEach(b => b.onclick = () => {
+    const azione = b.dataset.azioneProposta;
+    if (azione === "accetta") accettaProposta();
+    else if (azione === "contro") {
+      mostraFormControproposta = true; renderAccordo();
+      const campo = $("#accordo-giorno"); if (campo) campo.focus();
+      $("#card-accordo").scrollIntoView({behavior:"smooth", block:"center"});
+    }
+    else if (azione === "ritira") ritiraProposta();
+    else if (azione === "passa") passaPersona(controparteId(contestoChat));
+    else if (azione === "agenda") vai("agenda");
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function apriChat(conv){
+  if (!conv) { vai("inbox"); return; }
+  contestoChat = conv;
+  mostraFormControproposta = false;
+  conv.messaggi.forEach(m => {
+    m.lettoDa = m.lettoDa || [];
+    if (!m.lettoDa.includes(ioId())) m.lettoDa.push(ioId());
+  });
+  stato.notifiche.forEach(n => { if (n.per === ioId() && n.convId === conv.id) n.letta = true; });
+  salva(); aggiornaPersonaUI(); renderInbox();
+  const altro = controparteId(conv);
+  $("#chat-avatar").textContent = iniziali(nomeDi(altro));
+  $("#chat-nome").textContent = nomeDi(altro);
+  $("#chat-sottotitolo").textContent = PERSONE[altro]
+    ? PERSONE[altro].ruolo + " · " + PERSONE[altro].comuneCasa
+    : (conv.categoria || "Chat protetta") + " · " + conv.comune + " · personaggio di esempio";
+  $("#chat-lavoro").textContent = conv.lavoro;
+  $("#segnala-lavoro").textContent = conv.lavoro;
+  renderGuidaChat(); renderStepAccordo(); renderAccordo(); renderMessaggi();
+  vai("chat");
+}
+function inviaMessaggio(testo){
+  if (!testo || !contestoChat) return;
+  contestoChat.messaggi.push({id:nuovoId("msg"), da:ioId(), testo, ora:oraAdesso(), lettoDa:[ioId()]});
+  contestoChat.aggiornata = Date.now();
+  notifica(controparteId(contestoChat), io().nome + " ti ha scritto per «" + contestoChat.lavoro + "».", contestoChat.id);
+  salva(); renderMessaggi(); renderGuidaChat(); aggiornaPersonaUI(); renderInbox();
+}
+function renderStepAccordo(){
+  const conv = contestoChat;
+  const app = appuntamentoChat(conv.id);
+  const chiuso = conv.statoLavoro === "chiuso";
+  const finito = conv.statoLavoro === "finito";
+  const passi = [
+    {label:"Contatto", stato:"fatto"},
+    {label:"Quando viene", stato:app || finito || chiuso ? "fatto" : "ora"},
+    {label:"Appuntamento", stato:finito || chiuso ? "fatto" : app ? "ora" : ""},
+    {label:"Lavoro e recensione", stato:chiuso ? "fatto" : finito ? "ora" : ""}
+  ];
+  $("#step-accordo").innerHTML = passi.map((p,i) =>
+    '<li class="' + p.stato + '"><span>' + (p.stato === "fatto" ? "✓" : i+1) + '</span>' + p.label + '</li>').join("");
+}
+function opzioniGiorni(selezionato){
+  let html = "";
+  for (let i = 0; i < 7; i++) {
+    const d = dataOffset(i, "09:00");
+    const valore = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+    const label = i === 0 ? "Oggi" : i === 1 ? "Domani" :
+      d.toLocaleDateString("it-IT",{weekday:"long", day:"numeric", month:"long"});
+    html += '<option value="' + valore + '"' + (valore === selezionato ? " selected" : "") + '>' +
+      esc(label) + '</option>';
+  }
+  return html;
+}
+function formAccordoHtml(titolo, bottone){
+  const conv = contestoChat;
+  const p = conv.proposta && conv.proposta.stato === "in-attesa" ? conv.proposta : null;
+  const base = p ? new Date(p.inizio) : dataOffset(1, "10:30");
+  const giorno = base.getFullYear() + "-" + String(base.getMonth()+1).padStart(2,"0") + "-" +
+    String(base.getDate()).padStart(2,"0");
+  const ora = String(base.getHours()).padStart(2,"0") + ":" + String(base.getMinutes()).padStart(2,"0");
+  return '<h2>' + titolo + '</h2>' +
+    '<p class="meta">Proponi come ' + esc(io().breve) + ': ' + esc(breveDi(controparteId(conv))) +
+    ' potrà accettare o controproporre. Controlliamo le agende di entrambi.</p>' +
+    '<div class="accordo-griglia">' +
+    '<label class="campo">Giorno<select id="accordo-giorno">' + opzioniGiorni(giorno) + '</select></label>' +
+    '<label class="campo">Ora<select id="accordo-ora">' +
+      SLOT_ORARI.map(o => '<option' + (o === ora ? " selected" : "") + '>' + o + '</option>').join("") +
+    '</select></label>' +
+    '<label class="campo">Durata<select id="accordo-durata">' +
+      [30,60,120].map(d => '<option value="' + d + '"' +
+        (d === (p ? p.durataMin : 60) ? " selected" : "") + '>' + etichettaDurata(d) + '</option>').join("") +
+    '</select></label>' +
+    '<label class="campo">Comune<select id="accordo-comune">' +
+      COMUNI.map(c => '<option' + (c === conv.comune ? " selected" : "") + '>' + c + '</option>').join("") +
+    '</select></label></div>' +
+    '<label class="campo">Nota (facoltativa)<input id="accordo-nota" maxlength="90" placeholder="Es. citofono, piano, cosa portare"></label>' +
+    '<div id="accordo-esito" aria-live="polite"></div>' +
+    '<button class="cta blu" type="button" id="accordo-proponi">' + bottone + '</button>';
+}
+function collegaFormAccordo(){
+  ["accordo-giorno","accordo-ora","accordo-durata","accordo-comune"].forEach(id => {
+    const el = $("#" + id); if (el) el.onchange = aggiornaAnteprimaAccordo;
+  });
+  const proponi = $("#accordo-proponi");
+  if (proponi) proponi.onclick = proponiOrario;
+  aggiornaAnteprimaAccordo();
+}
+function valoriAccordo(){
+  const [anno,mese,giorno] = $("#accordo-giorno").value.split("-").map(Number);
+  const [ora,minuti] = $("#accordo-ora").value.split(":").map(Number);
+  return {inizio:new Date(anno, mese-1, giorno, ora, minuti),
+    durataMin:Number($("#accordo-durata").value), comune:$("#accordo-comune").value,
+    nota:$("#accordo-nota").value.trim()};
+}
+function aggiornaAnteprimaAccordo(){
+  if (!$("#accordo-giorno")) return;
+  const conv = contestoChat;
+  const v = valoriAccordo();
+  const escludi = conv.proposta && conv.proposta.riprogrammaId ? conv.proposta.riprogrammaId
+    : (appuntamentoChat(conv.id) || {}).id;
+  const conflitti = conflittiPer(v.inizio, v.durataMin, conv.partecipanti, escludi);
+  const box = $("#accordo-esito");
+  if (!conflitti.length) {
+    box.innerHTML = '<p class="accordo-ok">✓ Libero per ' +
+      conv.partecipanti.filter(eGiocabile).map(breveDi).join(" e ") + ': ' +
+      esc(etichettaDataOra(v.inizio)) + '–' + esc(oraFine(v.inizio, v.durataMin)) + '.</p>';
+  } else {
+    const liberi = slotLiberiVicini(v.inizio, v.durataMin, conv, escludi);
+    box.innerHTML = '<p class="accordo-ko">⚠️ ' + esc(descrizioneConflitti(conflitti)) +
+      ' Scegli un orario libero per entrambi:</p>' +
+      (liberi.length ? '<div class="slot-liberi">' + liberi.map(d =>
+        '<button type="button" data-slot-libero="' + d.toISOString() + '">' +
+        esc(etichettaDataOra(d)) + '</button>').join("") + '</div>' : "");
+    $$("[data-slot-libero]").forEach(b => b.onclick = () => {
+      const d = new Date(b.dataset.slotLibero);
+      const valore = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" +
+        String(d.getDate()).padStart(2,"0");
+      const select = $("#accordo-giorno");
+      if (![...select.options].some(o => o.value === valore)) select.innerHTML = opzioniGiorni(valore);
+      select.value = valore;
+      $("#accordo-ora").value = String(d.getHours()).padStart(2,"0") + ":" +
+        String(d.getMinutes()).padStart(2,"0");
+      aggiornaAnteprimaAccordo();
+    });
+  }
+}
+function aggiornaBtnConferma(){
+  const conv = contestoChat, btn = $("#btn-conferma");
+  if (!conv) return;
+  if (conv.statoLavoro === "chiuso") btn.textContent = "✓ Lavoro completato";
+  else if (conv.statoLavoro === "finito" && conv.richiedenteId === ioId()) btn.textContent = "✓ Conferma e recensisci";
+  else if (conv.statoLavoro === "finito") btn.textContent = "🏁 In attesa di conferma di " + breveDi(conv.richiedenteId);
+  else if (appuntamentoChat(conv.id) && conv.aiutanteId === ioId()) btn.textContent = "🏁 Lavoro finito";
+  else if (appuntamentoChat(conv.id)) btn.textContent = "✓ Conferma lavoro (a lavoro finito)";
+  else btn.textContent = "✓ Conferma lavoro";
+}
+function renderAccordo(){
+  const conv = contestoChat;
+  aggiornaBtnConferma();
+  const card = $("#card-accordo");
+  const app = appuntamentoChat(conv.id);
+  const p = conv.proposta && conv.proposta.stato === "in-attesa" ? conv.proposta : null;
+  if (conv.statoLavoro === "chiuso") {
+    card.innerHTML = '<h2>✓ Lavoro completato</h2><p class="meta">Confermato da ' +
+      esc(nomeDi(conv.richiedenteId)) + (conv.stelle
+        ? ': ★ ' + conv.stelle + ' Stelle trasferite a ' + esc(nomeDi(conv.aiutanteId)) + '.'
+        : ': accordo da Masto professionista, nessuna Stella.') +
+      (conv.recensione ? ' Recensione: ' + "★".repeat(conv.recensione.stelle) + ' «' + esc(conv.recensione.testo) + '»' : '') +
+      '</p><button class="cta chiara" type="button" id="accordo-agenda">Vedi Agenda</button>';
+  } else if (conv.statoLavoro === "finito") {
+    card.innerHTML = '<h2>🏁 Lavoro finito</h2><p class="meta">' + esc(nomeDi(conv.aiutanteId)) +
+      ' ha segnato il lavoro come finito. Ora ' + esc(nomeDi(conv.richiedenteId)) +
+      ' conferma e lascia la recensione' + (conv.stelle ? ': solo allora le ★ ' + conv.stelle + ' Stelle cambiano saldo.' : '.') + '</p>' +
+      (conv.richiedenteId === ioId()
+        ? '<button class="cta gialla" type="button" id="accordo-conferma">Conferma e recensisci</button>'
+        : eGiocabile(conv.richiedenteId)
+          ? '<button class="cta blu" type="button" id="accordo-passa">Passa a ' + esc(breveDi(conv.richiedenteId)) + ' per confermare</button>'
+          : '<p class="meta">Nella demo confermano solo Marco e Antonio: questo personaggio di esempio non può chiudere il lavoro.</p>');
+  } else if (p && p.da === ioId()) {
+    card.innerHTML = '<h2>⏳ Proposta in attesa</h2><p class="meta">Hai proposto ' +
+      esc(etichettaDataOra(new Date(p.inizio))) + '–' + esc(oraFine(new Date(p.inizio), p.durataMin)) +
+      '. Solo ' + esc(nomeDi(p.a)) + ' può accettare o controproporre.</p>' +
+      (eGiocabile(p.a)
+        ? '<button class="cta blu" type="button" id="accordo-passa">Ora passa a ' + esc(breveDi(p.a)) + ' per rispondere</button>'
+        : '<p class="meta">Personaggio di esempio: nessuna risposta automatica nella demo.</p>');
+  } else if (p && p.a === ioId() && !mostraFormControproposta) {
+    card.innerHTML = '<h2>🕐 ' + esc(breveDi(p.da)) + ' ti propone un orario</h2>' +
+      '<p class="meta">Accetta o controproponi dalla card qui sopra: controlliamo la tua agenda e quella di ' +
+      esc(breveDi(p.da)) + '.</p>' +
+      '<button class="cta chiara" type="button" id="accordo-contro">Controproponi un altro orario</button>';
+  } else if (app && app.stato === "confermato" && !mostraFormControproposta) {
+    const inizio = new Date(app.inizio);
+    card.innerHTML = '<h2>📅 Appuntamento confermato</h2>' +
+      '<p class="meta"><b>' + esc(etichettaDataOra(inizio)) + '–' + esc(oraFine(inizio, app.durataMin)) +
+      '</b> · ' + esc(app.comune) + (app.nota ? ' · ' + esc(app.nota) : '') +
+      '<br>In agenda per ' + app.partecipanti.filter(eGiocabile).map(x => esc(breveDi(x))).join(" e ") +
+      ' con ruoli opposti.</p>' +
+      '<div class="azioni-doppie"><button class="cta chiara" type="button" id="accordo-agenda">Vedi Agenda</button>' +
+      '<button class="cta chiara" type="button" id="accordo-riprogramma">Riprogramma</button></div>' +
+      (conv.aiutanteId === ioId()
+        ? '<button class="cta gialla" type="button" id="accordo-finito" style="margin-top:9px">🏁 Lavoro finito</button>'
+        : '');
+  } else {
+    const contro = p && p.a === ioId();
+    card.innerHTML = formAccordoHtml(
+      contro ? "Controproponi un orario" : app ? "Proponi il nuovo orario" : "Concordiamo quando viene",
+      contro ? "Invia controproposta a " + breveDi(p.da) : "Invia proposta a " + breveDi(controparteId(conv)));
+    collegaFormAccordo();
+    return;
+  }
+  const agenda = $("#accordo-agenda"); if (agenda) agenda.onclick = () => vai("agenda");
+  const passa = $("#accordo-passa");
+  if (passa) passa.onclick = () => passaPersona(eGiocabile(conv.richiedenteId) && conv.statoLavoro === "finito"
+    ? conv.richiedenteId : controparteId(conv));
+  const contro = $("#accordo-contro");
+  if (contro) contro.onclick = () => { mostraFormControproposta = true; renderAccordo(); };
+  const rip = $("#accordo-riprogramma");
+  if (rip) rip.onclick = () => avviaRiprogramma(appuntamentoChat(conv.id));
+  const finito = $("#accordo-finito");
+  if (finito) finito.onclick = () => segnaLavoroFinito(conv);
+  const conferma = $("#accordo-conferma");
+  if (conferma) conferma.onclick = () => apriRecensione(conv);
+}
+function proponiOrario(){
+  const conv = contestoChat;
+  const v = valoriAccordo();
+  if (v.inizio <= new Date()) { toast("Scegli un orario futuro."); return; }
+  if (conv.stelle && !conv.stelleImpegnate && conv.richiedenteId === ioId() && saldoIo() < conv.stelle) {
+    toast("Ti servono ★ " + conv.stelle + " ma ne hai " + saldoIo() +
+      ": aiuta un vicino per guadagnarne, oppure scegli un Masto professionista.");
+    return;
+  }
+  const app = appuntamentoChat(conv.id);
+  const precedente = conv.proposta && conv.proposta.stato === "in-attesa" ? conv.proposta : null;
+  if (precedente) precedente.stato = "superata";
+  const proposta = {id:nuovoId("prop"), da:ioId(), a:controparteId(conv), stato:"in-attesa",
+    inizio:v.inizio.toISOString(), durataMin:v.durataMin, comune:v.comune, nota:v.nota,
+    riprogrammaId:precedente && precedente.riprogrammaId ? precedente.riprogrammaId
+      : (app && app.stato === "confermato" ? app.id : null)};
+  conv.proposta = proposta;
+  conv.messaggi.push({id:nuovoId("msg"), da:ioId(), tipo:"proposta", proposta,
+    testo:"Proposta: " + etichettaDataOra(v.inizio), ora:oraAdesso(), lettoDa:[ioId()]});
+  conv.aggiornata = Date.now();
+  mostraFormControproposta = false;
+  notifica(proposta.a, io().nome + " ti ha proposto " + etichettaDataOra(v.inizio) +
+    " per «" + conv.lavoro + "».", conv.id);
+  salva(); renderGuidaChat(); renderStepAccordo(); renderAccordo(); renderMessaggi();
+  aggiornaPersonaUI(); renderInbox();
+  toast("Proposta inviata a " + nomeDi(proposta.a) + (eGiocabile(proposta.a)
+    ? ": ora passa a " + breveDi(proposta.a) + " per rispondere." : "."));
+}
+function ritiraProposta(){
+  const conv = contestoChat;
+  if (!conv.proposta || conv.proposta.da !== ioId()) return;
+  conv.proposta.stato = "ritirata";
+  aggiungiSistema(conv, "↩️ " + io().nome + " ha ritirato la proposta di orario.");
+  notifica(controparteId(conv), io().nome + " ha ritirato la proposta per «" + conv.lavoro + "».", conv.id);
+  salva(); renderGuidaChat(); renderAccordo(); renderMessaggi(); aggiornaPersonaUI(); renderInbox();
+}
+function accettaProposta(){
+  const conv = contestoChat;
+  const p = conv.proposta;
+  if (!p || p.stato !== "in-attesa" || p.a !== ioId()) return;
+  const inizio = new Date(p.inizio);
+  const conflitti = conflittiPer(inizio, p.durataMin, conv.partecipanti, p.riprogrammaId);
+  if (conflitti.length) {
+    toast("Non puoi accettare: " + descrizioneConflitti(conflitti) + " Controproponi un orario libero.");
+    renderMessaggi(); renderAccordo();
+    return;
+  }
+  if (conv.stelle && !conv.stelleImpegnate) {
+    if (eGiocabile(conv.richiedenteId)) {
+      const richiedente = stato.persone[conv.richiedenteId];
+      if (richiedente.saldo < conv.stelle) {
+        toast(breveDi(conv.richiedenteId) + " ha solo ★ " + richiedente.saldo +
+          ": servono ★ " + conv.stelle + " per confermare.");
+        return;
+      }
+      richiedente.saldo -= conv.stelle;
+      richiedente.impegnate += conv.stelle;
+    }
+    conv.stelleImpegnate = true;
+  }
+  p.stato = "accettata";
+  let app = p.riprogrammaId ? stato.appuntamenti.find(a => a.id === p.riprogrammaId) : null;
+  const dati = {convId:conv.id, titolo:conv.lavoro, tipo:conv.tipo, stelle:conv.stelle,
+    richiedenteId:conv.richiedenteId, aiutanteId:conv.aiutanteId, partecipanti:[...conv.partecipanti],
+    annuncioId:conv.annuncioId, mastoId:conv.mastoId, comune:p.comune,
+    inizio:p.inizio, durataMin:p.durataMin, stato:"confermato", nota:p.nota};
+  if (app) Object.assign(app, dati);
+  else {
+    app = {id:nuovoId("app"), promemoriaPer:{}, ...dati};
+    conv.partecipanti.filter(eGiocabile).forEach(id => app.promemoriaPer[id] = true);
+    stato.appuntamenti.push(app);
+  }
+  conv.statoLavoro = "confermato";
+  conv.aggiornata = Date.now();
+  aggiungiSistema(conv, "📅 Appuntamento confermato: " + etichettaDataOra(inizio) + "–" +
+    oraFine(inizio, p.durataMin) + " · " + p.comune + ". È in agenda per " +
+    conv.partecipanti.filter(eGiocabile).map(breveDi).join(" e ") + ".");
+  notifica(p.da, io().nome + " ha accettato " + etichettaDataOra(inizio) +
+    " per «" + conv.lavoro + "»: appuntamento in agenda.", conv.id);
+  salva(); aggiornaSaldo(); renderAgenda(); renderGuidaChat(); renderStepAccordo();
+  renderAccordo(); renderMessaggi(); renderInbox();
+  toast("Appuntamento confermato per entrambi: " + etichettaDataOra(inizio) + ".");
+}
+function segnaLavoroFinito(conv){
+  if (conv.aiutanteId !== ioId() || conv.statoLavoro !== "confermato") return;
+  const app = appuntamentoChat(conv.id);
+  if (app) app.stato = "finito";
+  conv.statoLavoro = "finito"; conv.finitoDa = ioId(); conv.aggiornata = Date.now();
+  aggiungiSistema(conv, "🏁 " + io().nome + " ha segnato il lavoro come finito. Ora " +
+    nomeDi(conv.richiedenteId) + " conferma e lascia la recensione.");
+  notifica(conv.richiedenteId, io().nome + " ha segnato come finito «" + conv.lavoro +
+    "»: conferma e recensisci.", conv.id);
+  salva(); renderAgenda(); renderInbox(); aggiornaPersonaUI();
+  if (contestoChat && contestoChat.id === conv.id && schermataCorrente === "chat") {
+    renderGuidaChat(); renderStepAccordo(); renderAccordo(); renderMessaggi();
+  }
+  toast(eGiocabile(conv.richiedenteId)
+    ? "Lavoro finito: ora passa a " + breveDi(conv.richiedenteId) + " per confermare."
+    : "Lavoro finito: nella demo i personaggi di esempio non possono confermare.");
+}
+
+/* ---------- Agenda della persona attiva ---------- */
+function ruoloAppuntamento(a){
+  return a.aiutanteId === ioId()
+    ? "Aiuti " + nomeDi(a.richiedenteId)
+    : "Ricevi aiuto da " + nomeDi(a.aiutanteId);
+}
+function renderAgenda(){
+  const miei = stato.appuntamenti.filter(a => a.partecipanti.includes(ioId()))
+    .sort((a,b) => new Date(a.inizio) - new Date(b.inizio));
+  const attivi = miei.filter(a => ["confermato","finito"].includes(a.stato));
+  const passati = miei.filter(a => ["completato","annullato"].includes(a.stato));
+  const html = [];
+  if (!attivi.length) html.push(vuotoHtml("Nessun appuntamento in agenda per " + io().breve +
+    ". Accorda giorno e ora in chat e comparirà qui, per entrambe le persone.", false));
+  attivi.forEach(a => {
+    const inizio = new Date(a.inizio);
+    html.push('<article class="card appuntamento"><div class="riga-meta">' +
+      '<span class="badge ' + (a.stato === "finito" ? "giallo" : "verde") + '">' +
+      (a.stato === "finito" ? "🏁 Finito, da confermare" : "📅 Confermato") + '</span>' +
+      '<span class="badge">' + esc(ruoloAppuntamento(a)) + '</span>' +
+      (a.stelle ? '<span class="badge stelle">★ ' + a.stelle + ' Stelle</span>' : '<span class="badge">Masto · accordo in chat</span>') +
+      '</div><h3>' + esc(a.titolo) + '</h3>' +
+      '<p class="meta"><b>' + esc(etichettaDataOra(inizio)) + '–' + esc(oraFine(inizio, a.durataMin)) +
+      '</b> · ' + esc(a.comune) + (a.nota ? ' · ' + esc(a.nota) : '') + '</p>' +
+      '<div class="azioni-doppie">' +
+      '<button class="cta chiara" type="button" data-app-chat="' + a.id + '">Chat</button>' +
+      '<button class="cta blu" type="button" data-app-dettaglio="' + a.id + '">Dettagli</button></div>' +
+      (a.stato === "confermato" && a.aiutanteId === ioId()
+        ? '<button class="cta gialla" type="button" data-app-finito="' + a.id + '" style="margin-top:9px">🏁 Lavoro finito</button>' : '') +
+      (a.stato === "finito" && a.richiedenteId === ioId()
+        ? '<button class="cta gialla" type="button" data-app-conferma="' + a.id + '" style="margin-top:9px">Conferma e recensisci</button>' : '') +
+      '</article>');
+  });
+  if (passati.length) {
+    html.push('<h2 class="gruppo-risultati">Storico di ' + esc(io().breve) + '</h2>');
+    passati.forEach(a => {
+      const inizio = new Date(a.inizio);
+      html.push('<article class="card appuntamento"><div class="riga-meta">' +
+        '<span class="badge">' + (a.stato === "completato" ? "✓ Completato" : "✕ Annullato") + '</span>' +
+        '<span class="badge">' + esc(ruoloAppuntamento(a)) + '</span></div>' +
+        '<h3>' + esc(a.titolo) + '</h3><p class="meta">' + esc(etichettaDataOra(inizio)) +
+        ' · ' + esc(a.comune) + '</p></article>');
+    });
+  }
+  $("#lista-agenda").innerHTML = html.join("");
+  const conta = $("#conta-agenda");
+  conta.hidden = attivi.length === 0; conta.textContent = attivi.length;
+  $("#agenda-prossimo").innerHTML = attivi.length
+    ? '<div class="demo-note"><b>Prossimo</b><span>' + esc(attivi[0].titolo) + ' · ' +
+      esc(etichettaDataOra(new Date(attivi[0].inizio))) + ' · ' + esc(ruoloAppuntamento(attivi[0])) + '</span></div>'
+    : "";
+  const trova = id => stato.appuntamenti.find(a => a.id === id);
+  $$("[data-app-chat]").forEach(b => b.onclick = () => {
+    const a = trova(b.dataset.appChat);
+    if (a) apriChat(stato.conversazioni[a.convId]);
+  });
+  $$("[data-app-dettaglio]").forEach(b => b.onclick = () => apriDettaglioAppuntamento(b.dataset.appDettaglio));
+  $$("[data-app-finito]").forEach(b => b.onclick = () => {
+    const a = trova(b.dataset.appFinito);
+    if (a) segnaLavoroFinito(stato.conversazioni[a.convId]);
+  });
+  $$("[data-app-conferma]").forEach(b => b.onclick = () => {
+    const a = trova(b.dataset.appConferma);
+    if (a) apriRecensione(stato.conversazioni[a.convId]);
+  });
+}
+function apriDettaglioAppuntamento(id){
+  dettaglioAppuntamentoId = id;
+  renderDettaglioAppuntamento();
+  vai("dettaglio-appuntamento");
+}
+function renderDettaglioAppuntamento(){
+  const a = stato.appuntamenti.find(x => x.id === dettaglioAppuntamentoId);
+  if (!a) { vai("agenda"); return; }
+  const inizio = new Date(a.inizio);
+  const conv = stato.conversazioni[a.convId];
+  const altro = a.aiutanteId === ioId() ? a.richiedenteId : a.aiutanteId;
+  $("#dap-sottotitolo").textContent = "Agenda di " + io().breve;
+  $("#dettaglio-appuntamento-corpo").innerHTML =
+    '<article class="card"><div class="riga-meta">' +
+    '<span class="badge ' + (a.stato === "confermato" ? "verde" : "giallo") + '">' +
+    (a.stato === "confermato" ? "📅 Confermato" : a.stato === "finito" ? "🏁 Finito, da confermare" : esc(a.stato)) + '</span>' +
+    '<span class="badge">' + esc(ruoloAppuntamento(a)) + '</span>' +
+    (a.stelle ? '<span class="badge stelle">★ ' + a.stelle + ' Stelle</span>' : '<span class="badge">Masto · accordo in chat</span>') +
+    '</div><h2 style="font-size:1.4rem;margin:8px 0">' + esc(a.titolo) + '</h2>' +
+    '<ul class="dettagli">' +
+    '<li><b>Quando</b><span>' + esc(etichettaDataOra(inizio)) + '–' + esc(oraFine(inizio, a.durataMin)) +
+      ' (' + esc(etichettaDurata(a.durataMin)) + ')</span></li>' +
+    '<li><b>Dove</b><span>' + esc(a.comune) + (a.nota ? ' · ' + esc(a.nota) : '') + '</span></li>' +
+    '<li><b>Con chi</b><span>' + esc(nomeDi(altro)) + ' · in agenda per ' +
+      a.partecipanti.filter(eGiocabile).map(x => esc(breveDi(x))).join(" e ") + '</span></li></ul>' +
+    '<label class="interruttore-riga"><input type="checkbox" id="dap-promemoria"' +
+      (a.promemoriaPer && a.promemoriaPer[ioId()] ? " checked" : "") +
+      '> Promemoria demo per ' + esc(io().breve) + '</label>' +
+    '<div class="azioni-doppie"><button class="cta chiara" type="button" id="dap-chat">Apri chat</button>' +
+    '<button class="cta blu" type="button" id="dap-ics">Scarica .ics di ' + esc(io().breve) + '</button></div>' +
+    (a.stato === "confermato" && a.aiutanteId === ioId()
+      ? '<button class="cta gialla" type="button" id="dap-finito" style="margin-top:9px">🏁 Lavoro finito</button>' : '') +
+    (a.stato === "finito" && a.richiedenteId === ioId()
+      ? '<button class="cta gialla" type="button" id="dap-conferma" style="margin-top:9px">Conferma e recensisci</button>' : '') +
+    (a.stato === "confermato"
+      ? '<div class="azioni-doppie" style="margin-top:9px"><button class="cta chiara" type="button" id="dap-riprogramma">Riprogramma</button>' +
+        '<button class="cta chiara" type="button" id="dap-annulla">Annulla appuntamento</button></div>' : '') +
+    '</article>';
+  $("#dap-chat").onclick = () => apriChat(conv);
+  $("#dap-ics").onclick = () => scaricaIcs(a);
+  const rip = $("#dap-riprogramma"); if (rip) rip.onclick = () => avviaRiprogramma(a);
+  const ann = $("#dap-annulla"); if (ann) ann.onclick = () => annullaAppuntamento(a);
+  const fin = $("#dap-finito");
+  if (fin) fin.onclick = () => { segnaLavoroFinito(conv); renderDettaglioAppuntamento(); };
+  const conf = $("#dap-conferma"); if (conf) conf.onclick = () => apriRecensione(conv);
+  $("#dap-promemoria").onchange = e => {
+    a.promemoriaPer = a.promemoriaPer || {};
+    a.promemoriaPer[ioId()] = e.target.checked;
+    salva();
+    toast(e.target.checked ? "Promemoria demo attivo per " + io().breve + "."
+      : "Promemoria demo disattivato per " + io().breve + ".");
+  };
+}
+function avviaRiprogramma(a){
+  if (!a) return;
+  const conv = stato.conversazioni[a.convId];
+  contestoChat = conv;
+  mostraFormControproposta = true;
+  apriChat(conv);
+  mostraFormControproposta = true;
+  renderAccordo();
+  toast("Proponi il nuovo orario come " + io().breve + ": " +
+    breveDi(controparteId(conv)) + " dovrà accettarlo, l'appuntamento attuale resta finché non accetta.");
+}
+function annullaAppuntamento(a){
+  const conv = stato.conversazioni[a.convId];
+  a.stato = "annullato";
+  if (conv) {
+    if (conv.proposta && conv.proposta.stato === "in-attesa") conv.proposta.stato = "ritirata";
+    conv.statoLavoro = "contatto";
+    aggiungiSistema(conv, "✕ " + io().nome + " ha annullato l'appuntamento «" + a.titolo +
+      "». Lo slot è di nuovo libero in entrambe le agende.");
+    notifica(controparteId(conv), io().nome + " ha annullato l'appuntamento «" + a.titolo + "».", conv.id);
+  }
+  let stelleTornate = 0;
+  if (a.stelle && conv && conv.stelleImpegnate) {
+    const autore = a.annuncioId ? tuttiAnnunci().find(x => x.id === a.annuncioId) : null;
+    const ritiraAnnuncio = autore && autore.autoreId === ioId();
+    if (!a.annuncioId || ritiraAnnuncio) {
+      if (eGiocabile(a.richiedenteId)) {
+        stato.persone[a.richiedenteId].saldo += a.stelle;
+        stato.persone[a.richiedenteId].impegnate =
+          Math.max(0, stato.persone[a.richiedenteId].impegnate - a.stelle);
+        stelleTornate = a.stelle;
+      }
+      conv.stelleImpegnate = false;
+      if (ritiraAnnuncio) stato.annunci = stato.annunci.filter(x => x.id !== a.annuncioId);
+    }
+  }
+  salva(); aggiornaSaldo(); renderAgenda(); renderBacheca(); renderInbox(); aggiornaPersonaUI();
+  toast("Appuntamento annullato per entrambi." + (stelleTornate
+    ? " ★ " + stelleTornate + " Stelle tornate a " + breveDi(a.richiedenteId) + "." : ""));
+  vai("agenda");
+}
+function scaricaIcs(a){
+  const fmt = d => d.toISOString().replace(/[-:]/g,"").split(".")[0] + "Z";
+  const inizio = new Date(a.inizio);
+  const fine = new Date(inizio.getTime() + a.durataMin * 60000);
+  const contenuto = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//trovaMasto demo//IT",
+    "BEGIN:VEVENT","UID:" + a.id + "-" + ioId() + "@trovamasto.demo",
+    "DTSTAMP:" + fmt(new Date()),"DTSTART:" + fmt(inizio),"DTEND:" + fmt(fine),
+    "SUMMARY:trovaMasto · " + a.titolo,
+    "DESCRIPTION:" + ruoloAppuntamento(a) + ". Calendario di " + io().nome + " (demo).",
+    "LOCATION:" + a.comune + ", Penisola Sorrentina","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const url = URL.createObjectURL(new Blob([contenuto], {type:"text/calendar"}));
+  const link = document.createElement("a");
+  link.href = url; link.download = "trovamasto-" + ioId() + "-appuntamento.ics";
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("File calendario (.ics) di " + io().breve + " scaricato.");
+}
+
+/* ---------- Conferma e recensione ---------- */
+function apriRecensione(conv){
+  if (!conv || conv.richiedenteId !== ioId() || conv.statoLavoro !== "finito") {
+    toast("La conferma spetta a " + (conv ? nomeDi(conv.richiedenteId) : "chi ha chiesto aiuto") + ".");
+    return;
+  }
+  contestoChat = conv;
+  votoScelto = 5;
+  $("#recensione-intro").textContent = "Com'è andata con " + nomeDi(conv.aiutanteId) + "?";
+  $("#rec-avatar").textContent = iniziali(nomeDi(conv.aiutanteId));
+  $("#rec-nome").textContent = nomeDi(conv.aiutanteId);
+  $("#rec-dettaglio").textContent = (conv.categoria || "Aiuto") + " · " + conv.comune;
+  $("#rec-lavoro").textContent = conv.lavoro;
+  $("#commento").value = ""; $("#commento-conta").textContent = "0";
+  aggiornaStelleRecensione();
+  vai("recensione");
+}
+function aggiornaStelleRecensione(){
+  $("#voto").innerHTML = [1,2,3,4,5].map(n =>
+    '<button type="button" data-voto="' + n + '" aria-label="' + n + ' stelle" aria-pressed="' +
+    (n <= votoScelto) + '">' + (n <= votoScelto ? "★" : "☆") + '</button>').join("");
+  $$("#voto button").forEach(b => b.onclick = () => {
+    votoScelto = Number(b.dataset.voto); aggiornaStelleRecensione();
+  });
+  $("#voto-etichetta").textContent = ["","Da migliorare","Così così","Bene","Molto bene","Perfetto, grazie!"][votoScelto];
+}
+function chiudiLavoro(){
+  const conv = contestoChat;
+  if (!conv || conv.richiedenteId !== ioId() || conv.statoLavoro !== "finito") return;
+  const testo = $("#commento").value.trim() || "Lavoro fatto bene, grazie!";
+  conv.recensione = {stelle:votoScelto, testo, da:ioId()};
+  conv.statoLavoro = "chiuso"; conv.aggiornata = Date.now();
+  const app = stato.appuntamenti.find(a => a.convId === conv.id && a.stato === "finito");
+  if (app) app.stato = "completato";
+  if (conv.annuncioId && !stato.completatiAnnunci.includes(conv.annuncioId))
+    stato.completatiAnnunci.push(conv.annuncioId);
+  let messaggio;
+  if (conv.stelle) {
+    if (eGiocabile(conv.richiedenteId))
+      stato.persone[conv.richiedenteId].impegnate =
+        Math.max(0, stato.persone[conv.richiedenteId].impegnate - conv.stelle);
+    if (eGiocabile(conv.aiutanteId))
+      stato.persone[conv.aiutanteId].saldo += conv.stelle;
+    conv.stelleImpegnate = false;
+    messaggio = "Lavoro confermato: ★ " + conv.stelle + " Stelle passate da " +
+      breveDi(conv.richiedenteId) + " a " + breveDi(conv.aiutanteId) +
+      ". Saldi: Marco ★ " + stato.persone.marco.saldo + " · Antonio ★ " + stato.persone.antonio.saldo + ".";
+  } else {
+    messaggio = "Lavoro confermato e recensione pubblicata per " + nomeDi(conv.aiutanteId) +
+      " (Masto professionista: nessuna Stella).";
+  }
+  if (conv.mastoId) stato.recensioniMasti[conv.mastoId] = (stato.recensioniMasti[conv.mastoId] || 0) + 1;
+  aggiungiSistema(conv, "✓ " + io().nome + " ha confermato il lavoro e lasciato " +
+    "★".repeat(votoScelto) + ": «" + testo + "»" +
+    (conv.stelle ? " ★ " + conv.stelle + " Stelle trasferite a " + nomeDi(conv.aiutanteId) + "." : ""));
+  notifica(conv.aiutanteId, io().nome + " ha confermato «" + conv.lavoro + "» e ti ha recensito" +
+    (conv.stelle ? ": +★ " + conv.stelle + " Stelle." : "."), conv.id);
+  salva(); aggiornaSaldo(); renderBacheca(); renderMasti(); renderAgenda(); renderInbox();
+  toast(messaggio);
+  apriChat(conv);
+}
+
+/* ---------- Pubblica ---------- */
+function impostaTipoPubblica(tipo){
+  tipoPubblica = tipo;
+  $("#tipo-vicini").setAttribute("aria-pressed", tipo === "vicini");
+  $("#tipo-masto").setAttribute("aria-pressed", tipo === "masto");
+  $("#blocco-stelle").hidden = tipo !== "vicini";
+  $("#campo-categoria").hidden = tipo !== "masto";
+  $("#btn-pubblica").textContent = tipo === "vicini" ? "Pubblica in bacheca" : "Pubblica la richiesta ai Masti";
+}
+function pubblica(ev){
+  ev.preventDefault();
+  const titolo = $("#titolo").value.trim();
+  const descrizione = $("#descrizione").value.trim();
+  $("#err-titolo").style.display = titolo ? "none" : "block";
+  $("#err-descrizione").style.display = descrizione ? "none" : "block";
+  if (!titolo || !descrizione) { toast("Manca qualcosa: controlla titolo e descrizione."); return; }
+  if (tipoPubblica === "vicini" && saldoIo() < stelleScelte) {
+    const e = $("#err-stelle");
+    e.textContent = "Hai " + saldoIo() + " Stelle disponibili: per questo annuncio ne servono " +
+      stelleScelte + ". Aiuta prima un vicino per guadagnarne altre.";
+    e.style.display = "block"; return;
+  }
+  $("#err-stelle").style.display = "none";
+  const annuncio = {
+    id:"ann-" + ioId() + "-" + Date.now(), tipo:tipoPubblica, autoreId:ioId(),
+    comune:$("#comune").value, titolo, descrizione,
+    stelle: tipoPubblica === "vicini" ? stelleScelte : 0,
+    categoria: servizioPubblica ? servizioPubblica.categoria
+      : tipoPubblica === "masto" ? $("#categoria").value : undefined,
+    servizioId: servizioPubblica ? servizioPubblica.id : undefined,
+    servizioNome: servizioPubblica ? servizioPubblica.nome : undefined,
+    autore:io().nome, quando:"Adesso", dispOffset:0, slotOra:"17:30"
+  };
+  if (tipoPubblica === "vicini") {
+    stato.persone[ioId()].saldo -= stelleScelte;
+    stato.persone[ioId()].impegnate += stelleScelte;
+  }
+  stato.annunci.unshift(annuncio);
+  notifica(altroGiocabileId(), io().nome + " ha pubblicato «" + annuncio.titolo + "» in bacheca.", null);
+  salva(); aggiornaSaldo(); renderBacheca();
+  $("#form-pubblica").reset();
+  servizioPubblica = null; aggiornaBannerServizio();
+  $("#upload-nome").textContent = "Nella demo resta sul tuo telefono, non viene caricata da nessuna parte.";
+  $("#upload-anteprima").hidden = true;
+  impostaTipoPubblica("vicini");
+  azzeraFiltriBacheca(); renderBacheca();
+  impostaFeed(annuncio.tipo === "vicini" ? "vicini" : "masti");
+  vai("bacheca");
+  toast(annuncio.tipo === "vicini"
+    ? "Annuncio di " + io().breve + " pubblicato: passa a " + PERSONE[altroGiocabileId()].breve +
+      " per rispondere. ★ " + annuncio.stelle + " impegnate fino a lavoro confermato."
+    : "Richiesta pubblicata: la trovi in bacheca, scheda Masti.");
+}
+
+/* ---------- Collegamenti ---------- */
+$$("[data-persona]").forEach(b => b.onclick = () => passaPersona(b.dataset.persona));
+$("#apri-inbox").onclick = () => { renderInbox(); vai("inbox"); };
+$("#profilo-passa").onclick = () => passaPersona(altroGiocabileId());
+$("#profilo-inbox").onclick = () => { renderInbox(); vai("inbox"); };
+$$("nav.bottom button").forEach(b => b.onclick = () => {
+  if (b.dataset.nav === "agenda") renderAgenda();
+  if (b.dataset.nav === "profilo") { aggiornaSaldo(); }
+  vai(b.dataset.nav);
+});
+$("#pill-stelle").onclick = () => vai("profilo");
+$("#switch-vicini").onclick = () => impostaFeed("vicini");
+$("#switch-masti").onclick = () => impostaFeed("masti");
+$("#cerca-bacheca").addEventListener("input", e => {
+  ricercaBacheca = e.target.value;
+  $("#pulisci-bacheca").hidden = !ricercaBacheca;
+  renderBacheca();
+});
+$("#pulisci-bacheca").onclick = () => {
+  ricercaBacheca = ""; $("#cerca-bacheca").value = "";
+  $("#pulisci-bacheca").hidden = true; renderBacheca(); $("#cerca-bacheca").focus();
+};
+$("#oggi-bacheca").onclick = () => {
+  oggiBacheca = !oggiBacheca;
+  $("#oggi-bacheca").setAttribute("aria-pressed", String(oggiBacheca));
+  renderBacheca();
+};
+const SUGGERIMENTI = {
+  perdita:{feed:"masti", query:"perdite"},
+  lampadario:{feed:"masti", query:"illuminazione prese"},
+  persiana:{feed:"masti", query:"persiane"},
+  libreria:{feed:"vicini", query:"libreria"},
+  siepe:{feed:"vicini", query:"giardino"}
+};
+function applicaSuggerimento(chiave, daMasti){
+  const sug = SUGGERIMENTI[chiave]; if (!sug) return;
+  if (daMasti) {
+    ricercaMasti = sug.query; $("#cerca-masti").value = sug.query;
+    $("#pulisci-masti").hidden = false; renderMasti();
+  } else {
+    ricercaBacheca = sug.query; $("#cerca-bacheca").value = sug.query;
+    $("#pulisci-bacheca").hidden = false;
+    impostaFeed(sug.feed); renderBacheca();
+  }
+  $("#main").scrollTo({top: $("#main").scrollHeight, behavior:"smooth"});
+}
+$$("[data-ricerca-popolare]").forEach(b => b.onclick = () => {
+  ricercaBacheca = b.dataset.ricercaPopolare;
+  $("#cerca-bacheca").value = ricercaBacheca;
+  $("#pulisci-bacheca").hidden = false;
+  mostraAltriServizi = false;
+  renderBacheca();
+  $("#catalogo-home").scrollIntoView({behavior:"smooth", block:"start"});
+});
+$$("[data-ricerca-popolare-masti]").forEach(b => b.onclick = () => {
+  ricercaMasti = b.dataset.ricercaPopolareMasti;
+  $("#cerca-masti").value = ricercaMasti;
+  $("#pulisci-masti").hidden = false;
+  renderMasti();
+});
+$("#servizio-indietro").onclick = () => vai("bacheca");
+$$("[data-scorciatoia]").forEach(b => b.onclick = () => {
+  const cat = b.dataset.scorciatoia;
+  const gia = b.getAttribute("aria-pressed") === "true";
+  $$("[data-scorciatoia]").forEach(x => x.setAttribute("aria-pressed","false"));
+  if (gia) { azzeraFiltriBacheca(); impostaFeed("vicini"); renderBacheca(); return; }
+  b.setAttribute("aria-pressed","true");
+  if (cat === "vicini") {
+    ricercaBacheca = ""; $("#cerca-bacheca").value = ""; $("#pulisci-bacheca").hidden = true;
+    impostaFeed("vicini");
+  } else {
+    ricercaBacheca = cat; $("#cerca-bacheca").value = cat; $("#pulisci-bacheca").hidden = false;
+    impostaFeed("masti");
+  }
+  renderBacheca();
+});
+$$("[data-scorciatoia-masti]").forEach(b => b.onclick = () => {
+  const cat = b.dataset.scorciatoiaMasti;
+  filtroMasti = (filtroMasti === cat) ? "Tutti" : cat;
+  $$("[data-scorciatoia-masti]").forEach(x =>
+    x.setAttribute("aria-pressed", String(x.dataset.scorciatoiaMasti === filtroMasti)));
+  renderMasti();
+});
+/* Foglio scelta comune */
+function aggiornaEtichetteComune(){
+  $$("[data-comune-label]").forEach(el => el.textContent = comuneIo());
+  $("#opzioni-comune").innerHTML = COMUNI.map(c =>
+    '<button type="button" class="opzione-comune" data-comune="' + esc(c) + '" aria-pressed="' +
+    (comuneIo() === c) + '"><span><b>' + esc(c) + '</b><small>' +
+    (c === comuneIo() ? "Il tuo comune demo" : tempoStimato(c) + " dal tuo comune (demo)") +
+    '</small></span><span class="spunta">✓</span></button>').join("");
+  $$("[data-comune]").forEach(b => b.onclick = () => {
+    stato.persone[ioId()].comune = b.dataset.comune; salva();
+    aggiornaEtichetteComune(); renderBacheca(); renderMasti(); renderAgenda();
+    chiudiFoglioComune();
+    toast("Risultati ordinati per vicinanza a " + comuneIo() + " e primo orario libero.");
+  });
+}
+function apriFoglioComune(){
+  aggiornaEtichetteComune();
+  $("#foglio-comune").hidden = false;
+  requestAnimationFrame(() => { $("#foglio-comune").classList.add("aperta"); $("#velo-comune").classList.add("aperta"); });
+}
+function chiudiFoglioComune(){
+  $("#foglio-comune").classList.remove("aperta"); $("#velo-comune").classList.remove("aperta");
+  setTimeout(() => { $("#foglio-comune").hidden = true; }, 260);
+}
+$$("[data-apri-comune]").forEach(b => b.onclick = apriFoglioComune);
+$("#chiudi-comune").onclick = chiudiFoglioComune;
+$("#velo-comune").onclick = chiudiFoglioComune;
+$("#cerca-masti").addEventListener("input", e => {
+  ricercaMasti = e.target.value;
+  $("#pulisci-masti").hidden = !ricercaMasti;
+  renderMasti();
+});
+$("#pulisci-masti").onclick = () => {
+  ricercaMasti = ""; $("#cerca-masti").value = "";
+  $("#pulisci-masti").hidden = true; renderMasti(); $("#cerca-masti").focus();
+};
+$("#oggi-masti").onclick = () => {
+  oggiMasti = !oggiMasti;
+  $("#oggi-masti").setAttribute("aria-pressed", String(oggiMasti));
+  renderMasti();
+};
+$("#solo-verificati").onclick = () => {
+  soloVerificati = !soloVerificati;
+  $("#solo-verificati").setAttribute("aria-pressed", String(soloVerificati));
+  renderMasti();
+};
+$("#dettaglio-annuncio-indietro").onclick = () => vai("bacheca");
+$("#da-cta").onclick = () => {
+  const a = tuttiAnnunci().find(x => x.id === dettaglioAnnuncioId);
+  const conv = a && contestoDaAnnuncio(a);
+  if (conv) apriChat(conv); else vai("inbox");
+};
+$("#da-segnala").onclick = () => {
+  const a = tuttiAnnunci().find(x => x.id === dettaglioAnnuncioId);
+  if (!a) return;
+  contestoChat = contestoDaAnnuncio(a) || conversazioneAnnuncio(a.id);
+  $("#segnala-lavoro").textContent = a.titolo;
+  apriSegnala();
+};
+$("#dettaglio-masto-indietro").onclick = () => vai(dettaglioMastoOrigine);
+$("#dm-contatta").onclick = () => {
+  const m = MASTI.find(x => x.id === dettaglioMastoId);
+  const conv = m && contestoDaMasto(m);
+  if (conv) apriChat(conv); else vai("inbox");
+};
+$("#tipo-vicini").onclick = () => impostaTipoPubblica("vicini");
+$("#tipo-masto").onclick = () => impostaTipoPubblica("masto");
+$$("#scelta-stelle button").forEach(b => b.onclick = () => {
+  stelleScelte = +b.dataset.stelle;
+  $$("#scelta-stelle button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+$("#form-pubblica").addEventListener("submit", pubblica);
+$("#foto").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  $("#upload-nome").textContent = f.name + " (anteprima solo nella demo)";
+  const img = $("#upload-anteprima");
+  img.src = URL.createObjectURL(f); img.hidden = false;
+});
+$("#chat-indietro").onclick = () => { renderInbox(); vai("inbox"); };
+$("#chat-segnala").onclick = () => apriSegnala();
+$("#btn-supporto").onclick = () => apriSegnala();
+$("#btn-conferma").onclick = () => {
+  const conv = contestoChat;
+  if (!conv) return;
+  if (conv.statoLavoro === "finito" && conv.richiedenteId === ioId()) { apriRecensione(conv); return; }
+  if (conv.statoLavoro === "finito") {
+    toast("Ha finito " + nomeDi(conv.aiutanteId) + ": ora passa a " + breveDi(conv.richiedenteId) +
+      " per confermare e recensire.");
+    return;
+  }
+  if (appuntamentoChat(conv.id) && conv.aiutanteId === ioId()) { segnaLavoroFinito(conv); return; }
+  if (appuntamentoChat(conv.id)) {
+    toast("Appuntamento confermato: quando " + nomeDi(conv.aiutanteId) +
+      " segnerà «Lavoro finito», tu potrai confermare e recensire.");
+    return;
+  }
+  toast("Prima concordate quando: proponi un orario e fallo accettare dall'altra persona, così finisce in agenda per entrambi.");
+  $("#card-accordo").scrollIntoView({behavior:"smooth", block:"center"});
+};
+$("#appuntamento-indietro").onclick = () => vai("agenda");
+$("#form-chat").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = $("#input-chat"), testo = input.value.trim();
+  if (!testo) return;
+  input.value = ""; inviaMessaggio(testo);
+});
+$("#input-chat").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form-chat").requestSubmit(); }
+});
+$$("#tag-recensione .tag").forEach(t => t.onclick = () =>
+  t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") !== "true"));
+$("#commento").addEventListener("input", e => $("#commento-conta").textContent = e.target.value.length);
+$("#btn-recensione").onclick = chiudiLavoro;
+$("#recensione-dopo").onclick = () => { if (contestoChat) apriChat(contestoChat); else vai("agenda"); };
+
+function apriSegnala(){
+  $("#segnala-form-wrap").hidden = false;
+  $("#segnala-successo").hidden = true;
+  vai("segnala");
+}
+$("#segnala-dettagli").addEventListener("input", e => $("#segnala-conta").textContent = e.target.value.length);
+$("#segnala-foto").addEventListener("change", e => {
+  if (e.target.files[0]) $("#segnala-foto-nome").textContent = e.target.files[0].name + " (solo nella demo)";
+});
+$("#segnala-annulla").onclick = () => { if (contestoChat) apriChat(contestoChat); else vai("bacheca"); };
+$("#form-segnala").addEventListener("submit", e => {
+  e.preventDefault();
+  const motivo = $('input[name="motivo"]:checked').value;
+  const protocollo = "TM-DEMO-" + Math.floor(1000 + Math.random() * 9000);
+  $("#segnala-riepilogo").textContent = "Motivo: " + motivo + ". Protocollo demo " + protocollo +
+    ": il supporto media tra le parti e lo storico della chat protetta è allegato. Nella demo non è stato inviato nulla a nessuno.";
+  $("#segnala-form-wrap").hidden = true;
+  $("#segnala-successo").hidden = false;
+  $("#main").scrollTop = 0;
+});
+$("#segnala-torna-chat").onclick = () => { if (contestoChat) apriChat(contestoChat); else vai("bacheca"); };
+$("#segnala-torna-bacheca").onclick = () => vai("bacheca");
+
+$("#profilo-pubblica").onclick = () => vai("pubblica");
+$("#profilo-iscriviti").onclick = () => toast("Demo: l'iscrizione vera arriverà con il lancio. Intanto prova bacheca, Stelle e Masti!");
+$("#reset-demo").onclick = () => {
+  stato = statoVuoto(); contestoChat = null; mostraFormControproposta = false; salva();
+  azzeraFiltriBacheca(); azzeraFiltriMasti();
+  renderTutto(); vai("bacheca");
+  toast("Demo a 2 persone azzerata: Marco ★ 12, Antonio ★ 8 (3 impegnate), chat e agende iniziali ripristinate.");
+};
+
+/* ---------- Avvio ---------- */
+renderMacro();
+renderTutto();
+impostaFeed("vicini");
+impostaTipoPubblica("vicini");
+vai("bacheca");
+</script>
+</body>
+</html>
