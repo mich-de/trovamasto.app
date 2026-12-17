@@ -34,8 +34,8 @@ python3 -m http.server 8000
 # poi apri http://localhost:8000
 ```
 
-Su telefono si vede a schermo intero; su desktop come simulatore app centrato,
-con il logo a fianco sugli schermi larghi.
+Su telefono si vede a schermo intero; su desktop usa tutta la larghezza (contenitore
+~1180px, griglie 2–3 colonne, chat a due pannelli con le conversazioni a sinistra).
 
 ## Come si pubblica su GitHub Pages
 
@@ -44,6 +44,13 @@ con il logo a fianco sugli schermi larghi.
 3. La demo sarà raggiungibile all'indirizzo Pages della repository.
    Il dominio `trovamasto.app` si collega dopo, da **Settings → Pages → Custom domain**
    e con i record DNS dal registrar.
+
+Densità (feedback di Michele, 17/12/2026): spazi ottimizzati tagliando padding e
+gap, non il font — corpo 16,5px, testo card/chat ~16px, target touch min 44px,
+header e bottom nav compatti, suggerimenti a scorrimento orizzontale, bolle chat
+compatte con composer fisso in basso e conversazioni seed realistiche (persiana,
+trasloco, armadio, rubinetto). Stato demo in `localStorage` chiave
+`trovamasto-demo-2persone-v3` (la v3 riparte pulita con le nuove conversazioni).
 
 ## Modalità 2 persone (stesso telefono, due ruoli veri)
 

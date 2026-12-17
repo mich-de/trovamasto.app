@@ -514,6 +514,7 @@ nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px)
 .notifica-riga{background:var(--maiolica)}
 .ora .letto{color:var(--verde);font-weight:800}
 .badge.sei-tu{background:var(--giallo);color:#3A2A00}
+@media(max-width:480px){.pillola-posizione small{display:none}}
 @media(max-width:390px){.persona-bar .etichetta{flex-basis:62px}.wordmark{font-size:1.14rem}.stelle-pill{padding:8px 10px}}
 [hidden]{display:none!important}
 
@@ -533,6 +534,266 @@ nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px)
 .persona-bar .etichetta{flex-basis:56px}
 .persona-scelta button{font-size:.92rem;padding:8px 3px}
 .persona-scelta .punto-nonletti{top:4px;right:4px;min-width:18px;height:18px;font-size:.68rem}
+
+/* ---------- Densità ottimizzata (feedback Michele 17/12/2026) ----------
+   Più contenuto per schermata tagliando padding/gap, NON il font:
+   corpo 16,5px, testo card/chat ~16px, target touch min 44px. */
+body{font-size:16.5px}
+:root{--raggio:16px;--ombra:0 4px 16px rgba(15,76,129,.10)}
+
+/* Header compatto */
+header.appbar{padding:calc(7px + env(safe-area-inset-top)) 12px 8px}
+.appbar-row{gap:9px}
+.mascotte-thumb{width:38px;height:38px;border-radius:11px}
+.wordmark{font-size:1.16rem}
+.wordmark small{font-size:.64rem}
+.stelle-pill{padding:7px 11px;min-height:44px;font-size:.9rem}
+.maiolica-strip{height:6px;background-size:32px 6px,32px 6px,100% 100%}
+.persona-bar{margin-top:8px;padding:5px;border-radius:14px;gap:7px}
+.persona-bar .etichetta{flex-basis:50px;font-size:.72rem}
+.persona-scelta{gap:5px}
+.persona-scelta button{min-height:44px;padding:5px 4px;font-size:.92rem;border-radius:10px}
+.persona-scelta button small{font-size:.7rem;margin-top:1px;white-space:nowrap}
+.btn-inbox{width:44px;height:44px;border-radius:12px}
+.btn-inbox svg{width:24px;height:24px}
+
+/* Schermate e card */
+.screen{padding:12px 12px 18px}
+.demo-note{padding:8px 10px;margin-bottom:10px;font-size:.88rem;line-height:1.38;border-radius:12px}
+h1.schermata{font-size:1.5rem;margin:0 0 2px}
+.sottotitolo{font-size:1rem;line-height:1.42;margin-bottom:10px}
+.card{padding:12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(15,76,129,.05)}
+.card-top{margin-bottom:6px;gap:6px}
+.card h3{font-size:1.08rem;margin-bottom:3px}
+.card p{font-size:1rem;line-height:1.42}
+.meta{font-size:.9rem;margin-top:6px;line-height:1.4}
+.cta{min-height:50px;padding:11px 14px;font-size:1rem}
+.card .cta{margin-top:10px}
+.azioni-doppie{gap:8px;margin-top:10px}
+.azioni-doppie .cta{padding:11px 8px}
+.badge{padding:4px 9px;font-size:.76rem}
+.vuoto{padding:18px 10px}
+.vuoto img{width:84px;margin-bottom:8px}
+.switch{margin-bottom:10px;border-radius:14px}
+.switch button{min-height:46px;padding:9px 6px}
+.switch.compatto button{min-height:46px;padding:9px 6px}
+.risultati-titolo{font-size:1.14rem;margin:2px 0 2px}
+.contatore{font-size:.94rem;line-height:1.38;margin-bottom:8px}
+.gruppo-risultati{font-size:1.02rem;margin:11px 0 7px}
+.catalogo-titolo{font-size:1.12rem}
+
+/* Hero scoperta più bassa, suggerimenti a scorrimento orizzontale */
+.hero-scoperta{padding:12px 12px 11px;margin-bottom:10px;border-radius:18px}
+.hero-scoperta h1{font-size:1.42rem;margin-bottom:2px}
+.hero-scoperta .hero-sub{font-size:.95rem;line-height:1.38;margin-bottom:9px}
+.hero-scoperta .ricerca{margin-bottom:9px}
+.ricerca{margin-bottom:9px;padding:3px 3px 3px 13px}
+.ricerca input{min-height:46px;font-size:1.02rem}
+.ricerca .pulisci{width:44px;height:44px}
+.suggerimenti{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.suggerimenti::-webkit-scrollbar{display:none}
+.suggerimenti button{flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:.9rem}
+.macro-griglia{gap:8px;margin-bottom:10px}
+.macro-card{padding:10px 11px;min-height:0;border-radius:16px}
+.macro-card .macro-icona{font-size:1.35rem}
+.macro-card b{font-size:.98rem;margin:4px 0 2px}
+.macro-card small{font-size:.84rem;line-height:1.32}
+.macro-card .macro-conta{margin-top:6px;padding:3px 9px;font-size:.78rem}
+.riga-rapida{gap:7px;margin-bottom:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.riga-rapida::-webkit-scrollbar{display:none}
+.riga-rapida>*{flex:0 0 auto}
+.pillola-posizione{min-height:46px;padding:9px 13px;font-size:.95rem}
+.toggle-rapido{min-height:46px;padding:8px 12px 8px 9px;font-size:.92rem}
+.chip-row{gap:7px;padding:2px 2px 9px}
+.chip{min-height:46px;padding:9px 14px;font-size:.95rem}
+.chip-row.wrap{padding-bottom:8px}
+.chip-row.wrap .chip{padding:9px 13px}
+.scorciatoie{gap:8px;margin-bottom:10px}
+.scorciatoia{min-height:72px;padding:9px 3px 8px;gap:5px;border-radius:15px}
+.scorciatoia .icona{width:36px;height:36px;border-radius:12px}
+.scorciatoia .icona svg{width:22px;height:22px}
+.toggle-verificati{padding:10px 12px;margin-bottom:10px;min-height:54px}
+.servizio-riga{gap:10px;padding:9px 10px;margin-bottom:6px;min-height:64px;border-radius:14px}
+.servizio-riga .serv-icona{width:40px;height:40px;border-radius:12px;font-size:1.18rem}
+.servizio-riga b{font-size:1rem}
+.categoria-riga{gap:10px;padding:9px 10px;margin-bottom:6px;min-height:58px;border-radius:14px}
+.categoria-riga .serv-icona{width:40px;height:40px;border-radius:12px;font-size:1.18rem}
+.esecutore-riga{gap:10px;padding:10px;margin-bottom:6px;border-radius:14px}
+.esecutore-riga .avatar{width:44px;height:44px}
+.esecutore-riga .cta{min-height:46px;padding:9px 13px}
+.meta-rapida{gap:6px;margin-top:8px}
+.meta-chip{padding:5px 10px;font-size:.84rem}
+.tag-competenze{gap:5px;margin-top:7px}
+.tag-competenze span{padding:3px 9px;font-size:.78rem}
+.masto-head{gap:11px}
+.avatar{width:46px;height:46px;font-size:1.05rem}
+.servizi{margin-top:7px}
+.avviso-sicurezza{padding:10px 12px;margin-bottom:10px;border-radius:14px}
+.banner-servizio{padding:10px 12px;margin-bottom:11px;border-radius:14px}
+.dettaglio-hero{gap:11px;margin-bottom:10px}
+.dettaglio-hero .avatar{width:60px;height:60px;font-size:1.25rem}
+.dettaglio-hero h2{font-size:1.32rem}
+.info-righe li{padding:8px 0}
+.recensione-esempio{padding:9px 0}
+
+/* Form */
+.campo{margin-bottom:11px}
+.campo label{margin-bottom:5px}
+.campo input[type="text"],.campo select,.campo textarea{padding:11px 13px;min-height:50px;font-size:1.02rem;border-radius:13px}
+.campo textarea{min-height:78px}
+.stelle-scelta{gap:7px}
+.stelle-scelta button{min-height:46px;padding:10px 2px}
+.upload{padding:14px 10px;gap:4px}
+.saldo-riga{padding:10px 12px;margin-bottom:11px}
+.radio-card{padding:12px;margin-bottom:7px;min-height:50px}
+.tag{padding:9px 13px;min-height:44px}
+.tag-row{gap:7px;margin-bottom:12px}
+.successo{padding:18px 12px}
+
+/* Profilo */
+.profilo-head{gap:11px;margin-bottom:11px}
+.profilo-head .avatar{width:56px;height:56px}
+.profilo-head h2{font-size:1.2rem}
+.saldo-card .grande{font-size:1.55rem}
+.stella-grande{width:48px;height:48px}
+.passi li{gap:11px;padding:9px 0}
+.passi .num{width:30px;height:30px}
+.faq summary{padding:9px 2px;min-height:44px}
+.faq p{padding:0 2px 10px;line-height:1.5}
+.logo-intero{width:min(210px,72%);margin:6px auto 2px}
+
+/* Agenda */
+.agenda-giorno{font-size:1.04rem;margin:13px 0 8px}
+.appuntamento .quando{flex-basis:54px;padding:8px 2px;border-radius:12px}
+.appuntamento h3{font-size:1.02rem}
+.riga-meta{gap:5px;margin-bottom:6px}
+.dettagli{list-style:none}
+.dettagli li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--linea);line-height:1.42}
+.dettagli li:last-child{border-bottom:0}
+.dettagli b{color:var(--blu-testo);flex:0 0 auto}
+.dettagli span{text-align:right;overflow-wrap:break-word}
+.interruttore-riga{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;color:var(--blu-testo);cursor:pointer}
+.interruttore-riga input{width:22px;height:22px;accent-color:var(--blu);flex:0 0 auto}
+.badge.giallo{background:#FFF0D2;color:#7A5200}
+
+/* Inbox densa tipo messaggistica */
+.conversazione-riga,.notifica-riga{gap:10px;padding:10px 11px;margin-bottom:6px;border-radius:14px;align-items:center}
+.conversazione-riga .avatar,.notifica-riga .avatar{width:44px;height:44px;font-size:.92rem}
+.conversazione-riga .avatar::after,.notifica-riga .avatar::after,.chat-head .avatar::after,.esecutore-riga .avatar::after{display:none}
+.conversazione-riga b{font-size:1rem}
+.conversazione-riga small,.notifica-riga small{margin-top:1px;line-height:1.35;font-size:.9rem}
+.conversazione-riga .anteprima{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conversazione-riga .colonna-destra{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+.conversazione-riga .ora-inbox{font-size:.78rem;color:#43566A;font-weight:700;white-space:nowrap}
+.conversazione-riga.nonletta .ora-inbox{color:var(--verde)}
+.notifica-riga{align-items:center}
+
+/* Chat: chrome compatta, bolle da messaggistica, composer fisso */
+.chat-head{gap:9px;margin-bottom:8px}
+.chat-head .avatar{width:44px;height:44px;font-size:.92rem}
+.chat-head h2{font-size:1.1rem}
+.chat-head p{font-size:.84rem;line-height:1.3}
+.banner-protetta{gap:8px;padding:9px 11px;margin-bottom:9px;font-size:.9rem;line-height:1.4;border-radius:13px;flex-wrap:nowrap}
+.banner-protetta>span{flex:1 1 auto;min-width:0}
+.banner-protetta button{min-height:44px;font-size:.88rem;white-space:normal;text-align:right;max-width:104px;line-height:1.25}
+.guida-passaggio{gap:8px;padding:9px 11px;margin-bottom:9px;font-size:.92rem;line-height:1.4;border-radius:13px;flex-wrap:nowrap}
+.guida-passaggio span{flex:1 1 auto;min-width:0}
+.guida-passaggio button{flex:0 0 auto}
+.guida-passaggio button{min-height:44px;padding:9px 13px}
+.step-accordo{display:flex;gap:6px;margin-bottom:9px}
+.step-accordo li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;font-size:.74rem;line-height:1.2;overflow-wrap:break-word}
+.step-accordo li>span:first-child{width:22px;height:22px;border-radius:50%;background:var(--maiolica);color:var(--blu-testo);
+  display:grid;place-items:center;font-family:"Outfit",sans-serif;font-size:.78rem;border:2px solid var(--linea);flex:0 0 auto}
+.step-accordo li.fatto>span:first-child{background:#E2F3E9;border-color:var(--verde);color:var(--verde)}
+.step-accordo li.ora>span:first-child{background:var(--giallo);border-color:var(--giallo-scuro);color:#3A2A00}
+.messaggi{gap:0;margin-bottom:10px}
+.msg{margin-bottom:2px}
+.msg.cambio{margin-top:9px}
+.bolla{max-width:82%;padding:8px 11px;border-radius:16px;font-size:1rem;line-height:1.42}
+.msg.sistema .bolla{font-size:.88rem;padding:7px 12px}
+.bolla .ora{display:block;text-align:right;font-size:.7rem;margin:3px 0 0;line-height:1.25}
+.msg.loro .ora{color:#5C6B78}
+.proposta-card{padding:11px 12px;margin:2px 0 8px;border-radius:15px;gap:4px}
+.accordo-card h2{font-size:1.18rem}
+.accordo-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
+.accordo-griglia .campo,.card.accordo-card>.campo{margin-bottom:0;display:block;font-weight:800;color:var(--blu-testo)}
+.accordo-griglia select,.card.accordo-card>.campo input{width:100%;margin-top:4px;border:1.5px solid var(--linea);
+  border-radius:12px;background:#fff;padding:10px 11px;min-height:48px;font-size:1rem;font-weight:600}
+.accordo-ok{background:#E2F3E9;color:#14663D;border-radius:12px;padding:9px 11px;line-height:1.42;margin:9px 0;font-weight:700}
+.accordo-ko{background:#FDECEA;color:#7C211A;border-radius:12px;padding:9px 11px;line-height:1.42;margin:9px 0;font-weight:600}
+.slot-liberi{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+.slot-liberi button{background:#fff;border:1.5px solid var(--verde);color:#14663D;border-radius:999px;
+  padding:9px 12px;font-weight:800;min-height:44px}
+.azioni-chat{gap:8px;margin-bottom:9px}
+.composer{position:sticky;bottom:0;z-index:6;background:var(--calce);padding:8px 0 calc(4px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--linea);gap:8px}
+.composer textarea{padding:11px 14px;min-height:48px;border-radius:20px}
+.invia{width:48px;height:48px}
+#screen-chat{padding-bottom:6px}
+
+/* Bottom nav compatta ma toccabile */
+nav.bottom{padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.bottom button{min-height:56px;padding:5px 2px;gap:2px;font-size:.76rem;border-radius:12px}
+nav.bottom svg{width:24px;height:24px}
+nav.bottom button.centrale .plus{width:46px;height:46px;margin-top:-17px}
+nav.bottom button.centrale .plus svg{width:24px;height:24px}
+.toast{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:14px}
+.foglio{padding:10px 14px calc(16px + env(safe-area-inset-bottom))}
+.opzione-comune{padding:11px 13px;margin-bottom:7px;min-height:56px}
+.chat-laterale{display:none}
+
+@media(max-width:390px){
+  .persona-bar .etichetta{flex-basis:46px}
+  .wordmark{font-size:1.08rem}
+  .stelle-pill{padding:7px 9px}
+  .step-accordo li{font-size:.7rem;gap:4px}
+}
+
+/* ---------- Desktop vero: niente telefono centrato ---------- */
+@media(min-width:980px){
+  .stage{padding:0;gap:0}
+  .side{display:none}
+  .phone{width:min(1180px,100vw);height:100dvh;border:0;border-radius:0;box-shadow:0 0 60px rgba(10,53,89,.25)}
+  header.appbar{padding:10px 20px 10px}
+  .appbar-row{max-width:1140px;margin:0 auto}
+  .persona-bar{max-width:760px;margin:9px auto 0}
+  .mascotte-thumb{width:42px;height:42px}
+  .wordmark{font-size:1.3rem}
+  .screen{padding:16px 20px 24px}
+  .hero-scoperta{padding:16px 18px 14px}
+  .hero-scoperta h1{font-size:1.7rem}
+  .suggerimenti{flex-wrap:wrap;overflow:visible}
+  .macro-griglia{grid-template-columns:repeat(4,1fr);gap:10px}
+  #feed-vicini,#feed-masti,#lista-masti{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  #feed-vicini .card,#feed-masti .card,#lista-masti .card{margin-bottom:0}
+  #feed-masti>h2,#feed-vicini>.vuoto,#feed-masti>.vuoto,#lista-masti>.vuoto{grid-column:1/-1}
+  #catalogo-home{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+  #catalogo-home>h2,#catalogo-home>p,#catalogo-home>.cta,#catalogo-home>.vuoto,
+  #catalogo-home>[data-catalogo-indietro]{grid-column:1/-1}
+  #catalogo-home .servizio-riga,#catalogo-home .categoria-riga,#catalogo-home .esecutore-riga{margin-bottom:0}
+  #lista-agenda{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  #lista-agenda .card{margin-bottom:0}
+  #lista-agenda>h2{grid-column:1/-1}
+  #screen-pubblica,#screen-recensione,#screen-segnala{max-width:780px;margin:0 auto;width:100%}
+  #screen-dettaglio-annuncio,#screen-dettaglio-masto,#screen-servizio,#screen-dettaglio-appuntamento{max-width:880px;margin:0 auto;width:100%}
+  #screen-profilo{max-width:920px;margin:0 auto;width:100%}
+  #screen-inbox{max-width:820px;margin:0 auto;width:100%}
+  .accordo-griglia{grid-template-columns:repeat(4,1fr)}
+  .step-accordo li{flex-direction:row;justify-content:center;gap:5px}
+  .bolla{max-width:65%}
+  nav.bottom{padding-left:max(12px,calc((100% - 1140px)/2));padding-right:max(12px,calc((100% - 1140px)/2))}
+  /* Chat a due pannelli: conversazioni a sinistra, filo a destra */
+  #screen-chat.attiva{display:grid;grid-template-columns:320px minmax(0,1fr);column-gap:18px;align-items:start}
+  #screen-chat .chat-laterale{display:block;grid-column:1;grid-row:1/span 8;position:sticky;top:0;
+    max-height:calc(100dvh - 210px);overflow-y:auto;padding-right:2px}
+  #screen-chat .chat-laterale h2{font-size:1.08rem;margin:2px 0 8px}
+  #screen-chat>*:not(.chat-laterale){grid-column:2;min-width:0}
+  .conversazione-riga.attiva{border-color:var(--blu);background:var(--maiolica)}
+}
+@media(min-width:1240px){
+  #feed-vicini,#feed-masti,#lista-masti{grid-template-columns:repeat(3,1fr)}
+  #catalogo-home{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
 <body>
@@ -560,7 +821,7 @@ nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px)
       <div class="persona-bar" aria-label="Modalità due persone">
         <span class="etichetta">Stai usando come</span>
         <div class="persona-scelta" role="group" aria-label="Scegli la persona attiva">
-          <button type="button" data-persona="marco" aria-pressed="true">Marco<small>vicino · Vico Equense</small></button>
+          <button type="button" data-persona="marco" aria-pressed="true">Marco<small>vicino · Vico</small></button>
           <button type="button" data-persona="antonio" aria-pressed="false">Antonio<small>Masto falegname</small></button>
         </div>
         <button class="btn-inbox" id="apri-inbox" type="button" aria-label="Apri le conversazioni">
@@ -574,7 +835,7 @@ nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px)
     <main id="main">
       <!-- ============ 1. BACHECA ============ -->
       <section class="screen" id="screen-bacheca" aria-label="Bacheca di quartiere">
-        <div class="demo-note"><b>Demo a 2 persone</b><span>Stesso telefono, due ruoli veri: passa da Marco ad Antonio in alto per rispondere. Nella versione vera ognuno ha il suo account e il suo telefono.</span></div>
+        <div class="demo-note"><b>Demo a 2 persone</b><span>Stesso telefono, due ruoli: passa da Marco ad Antonio in alto per rispondere.</span></div>
         <div class="hero-scoperta">
           <h1>Di cosa hai bisogno?</h1>
           <p class="hero-sub">Una mano tira l'altra, da Vico a Massa. Cerca, tocca, accordati in chat e mettilo in agenda.</p>
@@ -722,6 +983,7 @@ nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px)
 
       <!-- ============ 4. CHAT ============ -->
       <section class="screen" id="screen-chat" aria-label="Chat protetta">
+        <aside class="chat-laterale" aria-label="Le tue conversazioni"><h2>Conversazioni</h2><div id="chat-laterale-lista"></div></aside>
         <div class="chat-head">
           <button class="indietro" type="button" id="chat-indietro" aria-label="Torna indietro">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -735,7 +997,7 @@ nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px)
         <div class="banner-protetta">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4" stroke="#E6F0F8" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
           <span><b>Chat protetta</b> · <span id="chat-lavoro">Lavoro</span><br>
-          <small>Per la tua sicurezza resta in chat: non condividere telefono o email. Accordi e orari restano qui, a tutela di entrambi.</small></span>
+          <small>Resta in chat: non condividere telefono o email.</small></span>
           <button type="button" id="chat-segnala">Segnala problema</button>
         </div>
         <div id="chat-guida"></div>
@@ -904,8 +1166,7 @@ nav.bottom button .conta-agenda{position:absolute;top:2px;right:calc(50% - 24px)
       <!-- ============ AGENDA ============ -->
       <section class="screen" id="screen-agenda" aria-label="Agenda appuntamenti">
         <h1 class="schermata">La tua agenda</h1>
-        <p class="sottotitolo" id="agenda-sottotitolo">Aiuti che dai e aiuti che ricevi, in un unico calendario:
-          niente sovrapposizioni, niente casino.</p>
+        <p class="sottotitolo" id="agenda-sottotitolo">Aiuti che dai e ricevi, senza sovrapposizioni.</p>
         <div id="agenda-prossimo"></div>
         <div id="lista-agenda"></div>
       </section>
@@ -1178,15 +1439,15 @@ const PERSONE = {
   antonio:{id:"antonio", nome:"Antonio R.", breve:"Antonio", iniziali:"AR", comuneCasa:"Sorrento",
     ruolo:"Masto falegname verificato", badge:"✓ Masto verificato · Falegnameria"}
 };
-const CHIAVE = "trovamasto-demo-2persone-v2";
+const CHIAVE = "trovamasto-demo-2persone-v3";
 let seqId = 1;
 function nuovoId(prefisso){ return prefisso + "-" + Date.now() + "-" + (seqId++); }
 function oraAdesso(){
   const d = new Date();
   return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
 }
-function msgSeed(da, testo, lettaDa){
-  return {id:nuovoId("msg"), da, testo, ora:"09:15", lettoDa:lettaDa || [da]};
+function msgSeed(da, testo, lettaDa, ora){
+  return {id:nuovoId("msg"), da, testo, ora:ora || "09:15", lettoDa:lettaDa || [da]};
 }
 function conversazioneSeed(campi, messaggi){
   return {proposta:null, statoLavoro:"contatto", finitoDa:null, recensione:null,
@@ -1199,11 +1460,17 @@ function statoVuoto(){
     annuncioId:null, mastoId:"m1", servizioId:null, lavoro:"Riparazione persiana in legno",
     categoria:"Falegnameria", comune:"Sorrento", statoLavoro:"confermato"
   }, [
-    msgSeed("marco","Ciao Antonio, la persiana in legno si è staccata da una cerniera. Puoi venire a vederla?",["marco","antonio"]),
-    msgSeed("antonio","Ciao Marco, certo. Porto cerniere e attrezzi: concordiamo qui giorno e ora, così finisce in agenda per entrambi.",["marco","antonio"]),
-    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"09:20", lettoDa:["marco","antonio"],
+    msgSeed("marco","Ciao Antonio, buongiorno! La persiana della camera si è staccata da una cerniera: sbatte a ogni colpo di vento.",["marco","antonio"],"08:42"),
+    msgSeed("antonio","Buongiorno Marco! È quella in legno verde? Se mi mandi una foto qui in chat capisco subito cosa portare.",["marco","antonio"],"08:47"),
+    msgSeed("marco","Sì, proprio lei. Foto fatta: la cerniera di sopra è uscita dal legno, quella sotto tiene ancora.",["marco","antonio"],"08:49"),
+    msgSeed("antonio","Vista, grazie. Porto cerniere nuove, viti più lunghe e il trapano: in un'ora si sistema.",["marco","antonio"],"08:52"),
+    msgSeed("marco","Perfetto. Io nel pomeriggio sono a casa, dimmi tu quando ti è comodo.",["marco","antonio"],"08:53"),
+    msgSeed("antonio","Concordiamo qui giorno e ora, così finisce in agenda per entrambi e non ci accavalliamo con altri lavori.",["marco","antonio"],"08:55"),
+    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"08:56", lettoDa:["marco","antonio"],
      testo:"📅 Appuntamento confermato: " + etichettaDataOra(dataOffset(2,"15:00")) + "–" +
-       oraFine(dataOffset(2,"15:00"),60) + " · Sorrento. È in agenda per Marco e per Antonio."}
+       oraFine(dataOffset(2,"15:00"),60) + " · Sorrento. È in agenda per Marco e per Antonio."},
+    msgSeed("marco","Fatto, segnato in agenda. Ti aspetto: citofono Esposito, secondo piano.",["marco","antonio"],"09:01"),
+    msgSeed("antonio","Ottimo. Se piove forte ti scrivo qui prima di partire.",["marco","antonio"],"09:03")
   ]);
   const convTrasloco = conversazioneSeed({
     id:"conv-marco-maria-trasloco", partecipanti:["marco","terzo:Maria G."],
@@ -1211,10 +1478,14 @@ function statoVuoto(){
     annuncioId:"a2", mastoId:null, servizioId:null, lavoro:"Aiuto trasloco scatoloni",
     categoria:"Aiuto tra vicini", comune:"Sorrento", statoLavoro:"confermato"
   }, [
-    msgSeed("terzo:Maria G.","Ciao Marco! Grazie per la disponibilità su «Aiuto trasloco scatoloni». Possiamo accordarci qui in chat protetta.",["marco","terzo:Maria G."]),
-    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"09:22", lettoDa:["marco"],
+    msgSeed("terzo:Maria G.","Ciao Marco! Grazie per la disponibilità: gli scatoloni sono già chiusi, una decina in tutto.",["marco","terzo:Maria G."],"18:20"),
+    msgSeed("marco","Ciao Maria, di niente! C'è l'ascensore o facciamo le scale?",["marco","terzo:Maria G."],"18:24"),
+    msgSeed("terzo:Maria G.","Scale, purtroppo: dal piano terra al primo. Però i gradini sono larghi e i libri li ho divisi in scatole piccole.",["marco","terzo:Maria G."],"18:26"),
+    msgSeed("marco","Va bene, porto anche il carrellino. Allora domani alle 10:00 da te, confermiamo qui così resta in agenda.",["marco","terzo:Maria G."],"18:28"),
+    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"18:29", lettoDa:["marco"],
      testo:"📅 Appuntamento confermato: " + etichettaDataOra(dataOffset(1,"10:00")) + "–" +
-       oraFine(dataOffset(1,"10:00"),60) + " · Sorrento. È nell'agenda di Marco."}
+       oraFine(dataOffset(1,"10:00"),60) + " · Sorrento. È nell'agenda di Marco."},
+    msgSeed("terzo:Maria G.","Perfetto, ti faccio trovare il portone aperto e un caffè pronto. Grazie ancora!",["marco"],"18:31")
   ]);
   const convArmadio = conversazioneSeed({
     id:"conv-antonio-giuseppe-armadio", partecipanti:["antonio","terzo:Giuseppe P."],
@@ -1222,19 +1493,34 @@ function statoVuoto(){
     annuncioId:null, mastoId:"m1", servizioId:null, lavoro:"Montaggio armadio da Giuseppe P.",
     categoria:"Falegnameria", comune:"Meta", statoLavoro:"confermato"
   }, [
-    msgSeed("terzo:Giuseppe P.","Ciao Antonio, l'armadio è arrivato: lo montiamo domani mattina in camera?",["antonio","terzo:Giuseppe P."]),
-    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"09:24", lettoDa:["antonio"],
+    msgSeed("terzo:Giuseppe P.","Ciao Antonio, l'armadio è arrivato stamattina: tre ante, tutto in pacchi piatti. Lo montiamo domani?",["antonio","terzo:Giuseppe P."],"12:05"),
+    msgSeed("antonio","Ciao Giuseppe! Controlla che i pacchi siano integri e libera la parete: per montarlo serve spazio davanti.",["antonio","terzo:Giuseppe P."],"12:12"),
+    msgSeed("terzo:Giuseppe P.","Pacchi a posto e camera già libera, li ho messi lungo il corridoio.",["antonio","terzo:Giuseppe P."],"12:15"),
+    msgSeed("antonio","Perfetto. Porto livella, trapano e tasselli per fissarlo al muro, così non si ribalta.",["antonio","terzo:Giuseppe P."],"12:17"),
+    {id:nuovoId("msg"), da:"sistema", tipo:"sistema", ora:"12:18", lettoDa:["antonio"],
      testo:"📅 Appuntamento confermato: " + etichettaDataOra(dataOffset(1,"10:30")) + "–" +
-       oraFine(dataOffset(1,"10:30"),60) + " · Meta. È nell'agenda di Antonio."}
+       oraFine(dataOffset(1,"10:30"),60) + " · Meta. È nell'agenda di Antonio."},
+    msgSeed("terzo:Giuseppe P.","Grazie Antonio, a domani allora!",["antonio"],"12:20")
+  ]);
+  const convRubinetto = conversazioneSeed({
+    id:"conv-marco-salvatore-rubinetto", partecipanti:["marco","terzo:Salvatore E."],
+    richiedenteId:"marco", aiutanteId:"terzo:Salvatore E.", tipo:"masto", stelle:0, stelleImpegnate:false,
+    annuncioId:null, mastoId:"m3", servizioId:null, lavoro:"Riparazione rubinetto che perde",
+    categoria:"Idraulica", comune:"Massa Lubrense", statoLavoro:"contatto"
+  }, [
+    msgSeed("marco","Ciao Salvatore, il rubinetto della cucina perde dalla base e bagna tutto il piano. È una cosa da poco o devo preoccuparmi?",["marco","terzo:Salvatore E."],"07:58"),
+    msgSeed("terzo:Salvatore E.","Ciao Marco, di solito è la guarnizione o la cartuccia. Chiudi la valvola sotto il lavello e mandami una foto del miscelatore.",["marco","terzo:Salvatore E."],"08:06"),
+    msgSeed("marco","Valvola chiusa e foto inviata: è un miscelatore a leva unica, avrà una decina d'anni.",["marco","terzo:Salvatore E."],"08:11"),
+    msgSeed("terzo:Salvatore E.","Visto: porto cartuccia e guarnizioni di ricambio. Proponimi pure un orario qui in chat, lo mettiamo in agenda.",["terzo:Salvatore E."],"08:14")
   ]);
   return {
-    versione:2, personaAttiva:"marco",
+    versione:3, personaAttiva:"marco",
     persone:{
       marco:{saldo:12, impegnate:0, comune:"Piano di Sorrento"},
       antonio:{saldo:8, impegnate:3, comune:"Sorrento"}
     },
     annunci:[], completatiAnnunci:[], recensioniMasti:{},
-    conversazioni:{[convPersiana.id]:convPersiana, [convTrasloco.id]:convTrasloco, [convArmadio.id]:convArmadio},
+    conversazioni:{[convPersiana.id]:convPersiana, [convTrasloco.id]:convTrasloco, [convArmadio.id]:convArmadio, [convRubinetto.id]:convRubinetto},
     appuntamenti:[
       {id:"app-persiana", convId:convPersiana.id, titolo:convPersiana.lavoro, tipo:"masto", stelle:0,
        richiedenteId:"marco", aiutanteId:"antonio", partecipanti:["marco","antonio"],
@@ -1255,7 +1541,7 @@ function statoVuoto(){
 let stato = statoVuoto();
 try {
   const salvato = JSON.parse(localStorage.getItem(CHIAVE) || "null");
-  if (salvato && salvato.versione === 2 && salvato.persone && salvato.conversazioni) {
+  if (salvato && salvato.versione === 3 && salvato.persone && salvato.conversazioni) {
     stato = {...statoVuoto(), ...salvato};
     if (!PERSONE[stato.personaAttiva]) stato.personaAttiva = "marco";
   }
@@ -1359,8 +1645,7 @@ function aggiornaPersonaUI(){
   $("#profilo-badge").textContent = io().badge;
   $("#profilo-passa").textContent = "Passa a " + PERSONE[altroGiocabileId()].breve;
   $("#inbox-titolo").textContent = "Conversazioni di " + io().breve;
-  $("#agenda-sottotitolo").textContent = "Agenda di " + io().breve +
-    ": aiuti che dai e aiuti che ricevi, senza sovrapposizioni con l'altra persona.";
+  $("#agenda-sottotitolo").textContent = "Agenda di " + io().breve + ": aiuti che dai e ricevi, senza sovrapposizioni.";
 }
 function renderTutto(){
   aggiornaSaldo(); aggiornaEtichetteComune();
@@ -1420,9 +1705,9 @@ function renderInbox(){
   const convs = Object.values(stato.conversazioni)
     .filter(c => c.partecipanti.includes(ioId()))
     .sort((a,b) => (b.aggiornata || 0) - (a.aggiornata || 0));
-  $("#inbox-sottotitolo").textContent = "Messaggi, proposte di orario e novità per " + io().breve +
-    ". Passa all'altra persona in alto per rispondere come lei.";
-  $("#inbox-lista").innerHTML = convs.length ? convs.map(conv => {
+  $("#inbox-sottotitolo").textContent = "Messaggi e proposte per " + io().breve +
+    ": passa all'altra persona in alto per rispondere come lei.";
+  const righeConv = convs.length ? convs.map(conv => {
     const altro = controparteId(conv);
     const ultimo = [...conv.messaggi].reverse().find(m => m.tipo !== "proposta") || conv.messaggi[conv.messaggi.length-1];
     const nonLetti = conv.messaggi.filter(m => m.da !== ioId() && m.da !== "sistema" &&
@@ -1432,14 +1717,20 @@ function renderInbox(){
         : (ultimo.da === ioId() ? "Tu: " : breveDi(ultimo.da) + ": ") + (ultimo.testo || "Proposta di orario"))
       : "Nessun messaggio";
     return '<button type="button" class="conversazione-riga' + (nonLetti ? " nonletta" : "") +
+      (contestoChat && contestoChat.id === conv.id ? " attiva" : "") +
       '" data-conversazione="' + conv.id + '">' +
       '<span class="avatar" aria-hidden="true">' + iniziali(nomeDi(altro)) + '</span>' +
-      '<span class="corpo"><b>' + esc(nomeDi(altro)) + '</b> · ' + esc(conv.lavoro) +
-      '<small>' + esc(anteprima) + '</small><small><b>' + esc(statoAccordoLabel(conv)) + '</b></small></span>' +
+      '<span class="corpo"><b>' + esc(nomeDi(altro)) + '</b>' +
+      '<small>' + esc(conv.lavoro) + ' · <b>' + esc(statoAccordoLabel(conv)) + '</b></small>' +
+      '<small class="anteprima">' + esc(anteprima) + '</small></span>' +
+      '<span class="colonna-destra"><span class="ora-inbox">' + esc(ultimo ? ultimo.ora : "") + '</span>' +
       (nonLetti ? '<span class="badge-nonletti" aria-label="' + nonLetti + ' messaggi non letti">' + nonLetti + '</span>' : "") +
-      '</button>';
+      '</span></button>';
   }).join("")
   : vuotoHtml("Nessuna conversazione per " + io().breve + ". Contatta un vicino o un Masto dalla Bacheca.", false);
+  $("#inbox-lista").innerHTML = righeConv;
+  const laterale = $("#chat-laterale-lista");
+  if (laterale) laterale.innerHTML = righeConv;
   $$("[data-conversazione]").forEach(b => b.onclick = () => {
     const conv = stato.conversazioni[b.dataset.conversazione];
     if (conv) apriChat(conv);
@@ -2093,8 +2384,8 @@ function renderGuidaChat(){
       (attesa
         ? "<b>Proposta inviata.</b> Ora passa a " + esc(breveDi(altro)) +
           " per rispondere: vedrà notifica, proposta e la sua agenda."
-        : "Stai scrivendo come <b>" + esc(io().breve) + "</b>. " + esc(breveDi(altro)) +
-          " vedrà messaggi e proposte quando passi al suo ruolo.") +
+        : "Scrivi come <b>" + esc(io().breve) + "</b>: " + esc(breveDi(altro)) +
+          " risponde dal suo ruolo.") +
       '</span><button type="button" id="chat-passa">Passa a ' + esc(breveDi(altro)) + '</button></div>';
     $("#chat-passa").onclick = () => passaPersona(altro);
   } else {
@@ -2106,14 +2397,15 @@ function renderGuidaChat(){
 function renderMessaggi(){
   const conv = contestoChat;
   const box = $("#messaggi");
-  box.innerHTML = conv.messaggi.map(m => {
-    if (m.tipo === "proposta") return '<div class="msg sistema">' + cardPropostaHtml(m) + '</div>';
+  box.innerHTML = conv.messaggi.map((m, i) => {
+    const cambio = i > 0 && conv.messaggi[i-1].da !== m.da ? " cambio" : "";
+    if (m.tipo === "proposta") return '<div class="msg sistema' + cambio + '">' + cardPropostaHtml(m) + '</div>';
     if (m.da === "sistema")
-      return '<div class="msg sistema"><div class="bolla">' + esc(m.testo) + '</div></div>';
+      return '<div class="msg sistema' + cambio + '"><div class="bolla">' + esc(m.testo) + '</div></div>';
     const mia = m.da === ioId();
     const altro = controparteId(conv);
     const letto = mia && eGiocabile(altro) && (m.lettoDa || []).includes(altro);
-    return '<div class="msg ' + (mia ? "mia" : "loro") + '"><div class="bolla">' + esc(m.testo) +
+    return '<div class="msg ' + (mia ? "mia" : "loro") + cambio + '"><div class="bolla">' + esc(m.testo) +
       '<span class="ora">' + (mia ? "Tu · " : esc(breveDi(m.da)) + " · ") + esc(m.ora) +
       (mia ? (letto ? ' · <span class="letto">✓✓ letto da ' + esc(breveDi(altro)) + '</span>' : ' · ✓ inviato') : '') +
       '</span></div></div>';
@@ -2167,9 +2459,9 @@ function renderStepAccordo(){
   const finito = conv.statoLavoro === "finito";
   const passi = [
     {label:"Contatto", stato:"fatto"},
-    {label:"Quando viene", stato:app || finito || chiuso ? "fatto" : "ora"},
+    {label:"Quando", stato:app || finito || chiuso ? "fatto" : "ora"},
     {label:"Appuntamento", stato:finito || chiuso ? "fatto" : app ? "ora" : ""},
-    {label:"Lavoro e recensione", stato:chiuso ? "fatto" : finito ? "ora" : ""}
+    {label:"Recensione", stato:chiuso ? "fatto" : finito ? "ora" : ""}
   ];
   $("#step-accordo").innerHTML = passi.map((p,i) =>
     '<li class="' + p.stato + '"><span>' + (p.stato === "fatto" ? "✓" : i+1) + '</span>' + p.label + '</li>').join("");
