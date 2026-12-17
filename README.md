@@ -194,3 +194,15 @@ Per la versione vera, con ognuno sul proprio telefono, servono:
 
 La demo resta il riferimento di esperienza: stessi flussi, stessi testi, ma con
 account veri al posto del selettore persona.
+
+## Critique portali-locali/impeccable (17/12/2026)
+
+Fix prioritari applicati: risultati di ricerca subito visibili (in ricerca si
+nascondono macro/demo-note/scorciatoie), prima card Masti più visibile, toast in
+alto che non copre composer e CTA, contrasti rafforzati (testo secondario,
+badge Verificato, spunte letto), persona-bar e bottom nav stabili a font
+sistema 125%, guida utile in inbox, testo recensioni demo onesto, meta
+description/OG/Twitter/canonical + JSON-LD WebApplication (URL github.io
+temporaneo: da spostare su trovamasto.app all'acquisto del dominio), favicon
+alleggerita e pesi font ridotti. Rimandati: dominio proprio, pagine SEO
+paese×categoria e backend/account (decisioni e costi di Michele).

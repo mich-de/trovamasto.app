@@ -6,10 +6,27 @@
 <title>trovaMasto.app — Una mano tira l'altra, da Vico a Massa</title>
 <meta name="description" content="Demo interattiva di trovaMasto.app: aiuto tra vicini con le Stelle e Masti professionisti verificati in Penisola Sorrentina, da Vico Equense a Massa Lubrense.">
 <meta name="theme-color" content="#0F4C81">
+<meta name="robots" content="index,follow">
+<!-- URL temporaneo github.io: canonical/og da spostare su trovamasto.app quando il dominio sarà acquistato -->
+<link rel="canonical" href="https://mich-de.github.io/trovamasto.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="trovaMasto.app">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="trovaMasto.app — Una mano tira l'altra, da Vico a Massa">
+<meta property="og:description" content="Demo interattiva: aiuto tra vicini con le Stelle e Masti professionisti verificati in Penisola Sorrentina, da Vico Equense a Massa Lubrense.">
+<meta property="og:url" content="https://mich-de.github.io/trovamasto.app/">
+<meta property="og:image" content="https://mich-de.github.io/trovamasto.app/assets/logo.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="trovaMasto.app — Una mano tira l'altra, da Vico a Massa">
+<meta name="twitter:description" content="Demo interattiva: aiuto tra vicini con le Stelle e Masti verificati in Penisola Sorrentina.">
+<meta name="twitter:image" content="https://mich-de.github.io/trovamasto.app/assets/logo.webp">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"trovaMasto.app","url":"https://mich-de.github.io/trovamasto.app/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"it","description":"Demo interattiva di community della Penisola Sorrentina: aiuto tra vicini con le Stelle e Masti professionisti verificati, da Vico Equense a Massa Lubrense.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --blu:#0F4C81; --blu-scuro:#0A3559; --blu-testo:#123A5C;
@@ -593,11 +610,12 @@ h1.schermata{font-size:1.5rem;margin:0 0 2px}
 .suggerimenti{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .suggerimenti::-webkit-scrollbar{display:none}
 .suggerimenti button{flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:.9rem}
-/* Hint swipe suggerimenti hero: peek + fade ai bordi + indicatore «Scorri» */
+/* Hint swipe righe scorrevoli (suggerimenti hero + filtri rapidi):
+   peek + fade ai bordi + indicatore «Scorri» */
 .swipe-suggerimenti{position:relative;z-index:1}
-.suggerimenti{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.suggerimenti.nudge{scroll-snap-type:none}
-.suggerimenti button{scroll-snap-align:start}
+.suggerimenti,.riga-rapida{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.suggerimenti.nudge,.riga-rapida.nudge{scroll-snap-type:none}
+.suggerimenti button,.riga-rapida>*{scroll-snap-align:start}
 @media(max-width:979px){
   .suggerimenti,.riga-rapida,.chip-row{--fade-sx:0px;--fade-dx:34px;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fade-sx),#000 calc(100% - var(--fade-dx)),transparent 100%);
@@ -813,6 +831,49 @@ nav.bottom button.centrale .plus svg{width:24px;height:24px}
   #feed-vicini,#feed-masti,#lista-masti{grid-template-columns:repeat(3,1fr)}
   #catalogo-home{grid-template-columns:repeat(3,1fr)}
 }
+
+/* ---------- Critique portali-locali/impeccable 17/12/2026: fix prioritari ---------- */
+:root{--grigio:#47596A}
+.step-accordo li{color:#5C6B78}
+.msg.mia .ora .letto{color:#8FE8B8}
+.badge.verde,.badge-ok,.badge.stato-fatto{color:#0E5C36}
+/* Ricerca: risultati subito visibili, via blocchi esplorativi finché si cerca */
+.screen.ricerca-attiva .macro-griglia,
+.screen.ricerca-attiva .demo-note,
+#screen-masti.ricerca-attiva .scorciatoie{display:none}
+.screen.ricerca-attiva .hero-sub{display:none}
+/* Masti/Bacheca: prima card più visibile senza rimpicciolire il font */
+.scorciatoie{gap:7px;margin-bottom:8px}
+.scorciatoia{min-height:58px;padding:7px 4px}
+.scorciatoia .icona{width:34px;height:34px;margin-bottom:3px}
+.macro-card small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero-scoperta .hero-sub{font-size:.94rem}
+/* Toast: in alto sotto header, non copre composer/CTA, non intercetta tocchi */
+.toast{top:calc(128px + env(safe-area-inset-top));bottom:auto;pointer-events:none;
+  padding:10px 13px;font-size:.94rem;line-height:1.4;box-shadow:0 10px 26px rgba(10,53,89,.35)}
+@media(min-width:980px){.toast{left:auto;right:20px;top:150px;max-width:420px}}
+/* Persona-bar e nav reggono font sistema 125% / schermi stretti */
+.persona-scelta{min-width:0}
+.persona-scelta button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.persona-scelta button small{overflow:hidden;text-overflow:ellipsis}
+nav.bottom button{white-space:nowrap;min-width:0}
+@media(max-width:380px){
+  .persona-scelta button small{display:none}
+  .persona-bar .etichetta{flex-basis:42px}
+  nav.bottom button{font-size:.72rem;padding-left:1px;padding-right:1px}
+}
+/* Chat head: sottotitolo non tagliato, Segnala su una riga */
+.chat-head>div{min-width:0;flex:1}
+.chat-head p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner-protetta a,.banner-protetta button{white-space:nowrap;flex:0 0 auto}
+/* Avatar: badge chiave più piccolo, iniziali leggibili */
+.avatar::after{width:15px;height:15px;right:-3px;bottom:-3px;border:2px solid var(--calce)}
+/* Inbox/Agenda con poche voci: niente vuoto morto, guida compatta in fondo via CSS non possibile: spazi coerenti */
+#inbox-lista .vuoto,#lista-agenda .vuoto{margin-top:6px}
+.guida-vuoto{background:#fff;border:1px dashed var(--maiolica-2);border-radius:14px;padding:12px;margin-top:10px;display:grid;gap:6px;line-height:1.45}
+.guida-vuoto b{color:var(--blu-testo)}
+.guida-vuoto .cta{margin-top:4px}
+.titolo-card{padding:7px 0;margin:-7px 0}
 </style>
 </head>
 <body>
@@ -876,13 +937,16 @@ nav.bottom button.centrale .plus svg{width:24px;height:24px}
           </div>
         </div>
         <div class="macro-griglia" id="macro-griglia" role="group" aria-label="Quattro modi per trovare aiuto"></div>
-        <div class="riga-rapida">
-          <button type="button" class="pillola-posizione" data-apri-comune aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            <span data-comune-label>Piano di Sorrento</span> <small>· vicino a me ▾</small>
-          </button>
-          <button type="button" class="toggle-rapido" id="oggi-bacheca" aria-pressed="false">
-            <span class="interruttore" aria-hidden="true"></span>Disponibili oggi</button>
+        <div class="swipe-suggerimenti" id="swipe-filtri-bacheca">
+          <div class="riga-rapida" id="filtri-bacheca">
+            <button type="button" class="pillola-posizione" data-apri-comune aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+              <span data-comune-label>Piano di Sorrento</span> <small>· vicino a me ▾</small>
+            </button>
+            <button type="button" class="toggle-rapido" id="oggi-bacheca" aria-pressed="false">
+              <span class="interruttore" aria-hidden="true"></span>Disponibili oggi</button>
+          </div>
+          <span class="hint-scorri" aria-hidden="true">Scorri<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 7-6 7M13 5l6 7-6 7"/></svg></span>
         </div>
         <div id="catalogo-home"></div>
         <div class="switch compatto" role="group" aria-label="Tipo di bacheca">
@@ -1004,6 +1068,11 @@ nav.bottom button.centrale .plus svg{width:24px;height:24px}
         <p class="sottotitolo" id="inbox-sottotitolo">Messaggi, proposte di orario e novità per la persona attiva.</p>
         <div id="inbox-notifiche"></div>
         <div id="inbox-lista"></div>
+        <div class="guida-vuoto">
+          <b>Come si va avanti?</b>
+          <span>Apri una conversazione e concordate giorno e ora in chat: l'appuntamento finisce in Agenda per entrambi, senza sovrapposizioni.</span>
+          <button type="button" class="cta chiara" data-vai-bacheca>Cerca un aiuto in Bacheca</button>
+        </div>
       </section>
 
       <!-- ============ 4. CHAT ============ -->
@@ -1633,7 +1702,7 @@ function vai(nome){
 let toastTimer = null;
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("mostra");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("mostra"), 4200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("mostra"), 3000);
 }
 function aggiornaSaldo(){
   const p = stato.persone[ioId()];
@@ -2117,6 +2186,7 @@ function cardAnnuncio(a){
     cta + '</div></article>';
 }
 function renderBacheca(){
+  $("#screen-bacheca").classList.toggle("ricerca-attiva", !!ricercaBacheca.trim());
   const zona = zonaBacheca;
   const annunci = tuttiAnnunci().filter(a =>
     (!zona || a.comune === zona) && (!oggiBacheca || (a.dispOffset ?? 2) === 0) &&
@@ -2190,6 +2260,7 @@ function cardMasto(m){
     '</div></article>';
 }
 function renderMasti(){
+  $("#screen-masti").classList.toggle("ricerca-attiva", !!ricercaMasti.trim());
   const lista = MASTI.filter(m =>
     (filtroMasti === "Tutti" || m.categoria === filtroMasti) &&
     (!zonaMasti || m.comune === zonaMasti) &&
@@ -2282,7 +2353,7 @@ function apriDettaglioMasto(id, origine){
   $("#dm-recensioni").innerHTML = (m.recensioniEsempio || []).map(r =>
     '<p style="line-height:1.55;margin-bottom:10px"><b>' + "★".repeat(r.stelle) + '</b> ' +
     esc(r.testo) + '<br><span class="meta">' + esc(r.autore) + '</span></p>').join("") ||
-    '<p class="meta">Nessuna recensione di esempio.</p>';
+    '<p class="meta">In questa demo il conteggio recensioni è dimostrativo: i testi delle recensioni non sono ancora caricati.</p>';
   $("#dm-contatta").textContent = m.personId === ioId()
     ? "Sei tu, " + io().breve + " · Vai alle conversazioni" : "Contatta in chat protetta";
   vai("dettaglio-masto");
@@ -3052,6 +3123,7 @@ function pubblica(ev){
 /* ---------- Collegamenti ---------- */
 $$("[data-persona]").forEach(b => b.onclick = () => passaPersona(b.dataset.persona));
 $("#apri-inbox").onclick = () => { renderInbox(); vai("inbox"); };
+document.addEventListener("click", e => { if (e.target.closest("[data-vai-bacheca]")) vai("bacheca"); });
 $("#profilo-passa").onclick = () => passaPersona(altroGiocabileId());
 $("#profilo-inbox").onclick = () => { renderInbox(); vai("inbox"); };
 $$("nav.bottom button").forEach(b => b.onclick = () => {
