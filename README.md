@@ -56,6 +56,13 @@ vista e mai due insieme; con `prefers-reduced-motion` resta freccia statica,
 su desktop niente hint). Stato demo in `localStorage` chiave
 `trovamasto-demo-2persone-v3` (la v3 riparte pulita con le nuove conversazioni).
 
+Onboarding in home (scelta di Michele, 17/12/2026): striscia compatta
+«Come funziona, in 3 passi» sotto la ricerca — Cerca il problema, Accordati
+in chat, Mettilo in agenda — con passi azionabili (focus ricerca, chat
+Marco↔Antonio, Agenda), progresso onesto segnato solo quando l'azione avviene
+davvero, chiusura persistita in `localStorage` e ripristinata da «Azzera la
+demo»; in ricerca attiva si nasconde per lasciare i risultati in vista.
+
 ## Modalità 2 persone (stesso telefono, due ruoli veri)
 
 Su richiesta di Michele (17/12/2026): niente pulsanti «Simula: accetta/contropropone»

@@ -874,6 +874,31 @@ nav.bottom button{white-space:nowrap;min-width:0}
 .guida-vuoto b{color:var(--blu-testo)}
 .guida-vuoto .cta{margin-top:4px}
 .titolo-card{padding:7px 0;margin:-7px 0}
+
+/* Onboarding 3 passi in home: checklist azionabile, chiudibile, densa */
+.onboarding{background:#FFF6DE;border:1.5px solid #EBCB7A;border-radius:16px;
+  padding:9px 10px 10px;margin-bottom:10px}
+.screen.ricerca-attiva .onboarding{display:none}
+.onboarding-testa{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.onboarding-testa h2{font-size:1.02rem;color:var(--blu-testo);margin:0;flex:1;min-width:0}
+.onboarding-progresso{font-size:.85rem;font-weight:800;color:#7A5200;white-space:nowrap}
+.onboarding-chiudi{width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:#fff;
+  border:1.5px solid #EBCB7A;color:var(--blu-testo);font-size:1.25rem;line-height:1;
+  display:grid;place-items:center;margin:-6px -4px -6px 0}
+.onboarding-passi{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.onboarding-passo{background:#fff;border:1.5px solid var(--linea);border-radius:13px;
+  padding:9px 8px;text-align:left;display:grid;gap:3px;align-content:start;min-height:44px;
+  color:var(--inchiostro)}
+.onboarding-passo:active{transform:scale(.98)}
+.onboarding-passo .num{width:26px;height:26px;border-radius:50%;background:var(--blu);color:#fff;
+  display:grid;place-items:center;font-family:"Outfit",sans-serif;font-weight:800;font-size:.92rem}
+.onboarding-passo b{font-size:1rem;line-height:1.22;color:var(--blu-testo);overflow-wrap:break-word}
+.onboarding-passo small{font-size:.92rem;line-height:1.35;color:#43566A}
+.onboarding-passo.fatto{border-color:#9AD3B2;background:#EFF8F2}
+.onboarding-passo.fatto .num{background:#0E5C36}
+.onboarding-fine{margin-top:8px;background:#E2F3E9;color:#0E5C36;border-radius:11px;
+  padding:9px 11px;font-weight:700;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.onboarding-passo{transition:none}.onboarding-passo:active{transform:none}}
 </style>
 </head>
 <body>
@@ -936,6 +961,28 @@ nav.bottom button{white-space:nowrap;min-width:0}
             <span class="hint-scorri" aria-hidden="true">Scorri<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 7-6 7M13 5l6 7-6 7"/></svg></span>
           </div>
         </div>
+        <section class="onboarding" id="onboarding" aria-label="Come funziona trovaMasto, in tre passi">
+          <div class="onboarding-testa">
+            <h2>Come funziona, in 3 passi</h2>
+            <span class="onboarding-progresso" id="onboarding-progresso" aria-live="polite">0 di 3 fatti</span>
+            <button type="button" class="onboarding-chiudi" id="onboarding-chiudi" aria-label="Chiudi la guida in 3 passi">×</button>
+          </div>
+          <div class="onboarding-passi">
+            <button type="button" class="onboarding-passo" data-onboarding-passo="cerca" aria-label="Passo 1: cerca il problema">
+              <span class="num" aria-hidden="true">1</span><b>Cerca il problema</b>
+              <small>Scrivilo come a casa. Tra vicini usi le Stelle.</small>
+            </button>
+            <button type="button" class="onboarding-passo" data-onboarding-passo="chat" aria-label="Passo 2: accordati in chat">
+              <span class="num" aria-hidden="true">2</span><b>Accordati in chat</b>
+              <small>Giorno e ora, in chat protetta.</small>
+            </button>
+            <button type="button" class="onboarding-passo" data-onboarding-passo="agenda" aria-label="Passo 3: mettilo in agenda">
+              <span class="num" aria-hidden="true">3</span><b>Mettilo in agenda</b>
+              <small>Per entrambi, niente sovrapposizioni.</small>
+            </button>
+          </div>
+          <p class="onboarding-fine" id="onboarding-fine" hidden>✓ Fatto tutto: ora sai come gira. Buona mano, da Vico a Massa!</p>
+        </section>
         <div class="macro-griglia" id="macro-griglia" role="group" aria-label="Quattro modi per trovare aiuto"></div>
         <div class="swipe-suggerimenti" id="swipe-filtri-bacheca">
           <div class="riga-rapida" id="filtri-bacheca">
@@ -1629,7 +1676,8 @@ function statoVuoto(){
        annuncioId:null, mastoId:"m1", comune:"Meta", inizio:dataOffset(1,"10:30").toISOString(),
        durataMin:60, stato:"confermato", nota:"Armadio a tre ante.", promemoriaPer:{antonio:true}}
     ],
-    notifiche:[]
+    notifiche:[],
+    onboarding:{chiuso:false, fatti:{cerca:false, chat:false, agenda:false}, celebrato:false}
   };
 }
 let stato = statoVuoto();
@@ -1638,6 +1686,8 @@ try {
   if (salvato && salvato.versione === 3 && salvato.persone && salvato.conversazioni) {
     stato = {...statoVuoto(), ...salvato};
     if (!PERSONE[stato.personaAttiva]) stato.personaAttiva = "marco";
+    if (!stato.onboarding || !stato.onboarding.fatti)
+      stato.onboarding = {chiuso:false, fatti:{cerca:false, chat:false, agenda:false}, celebrato:false};
   }
 } catch(e) { /* localStorage non disponibile: la demo resta in memoria */ }
 function salva(){ try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch(e){} }
@@ -1698,6 +1748,41 @@ function vai(nome){
     else b.removeAttribute("aria-current");
   });
   $("#main").scrollTop = 0;
+  if (nome === "agenda") segnaOnboarding("agenda");
+  if (nome === "bacheca") renderOnboarding();
+}
+
+/* ---------- Onboarding 3 passi (checklist azionabile, progresso onesto) ---------- */
+let onboardingTimer = null;
+function onboardingCompleto(){
+  const f = stato.onboarding.fatti;
+  return f.cerca && f.chat && f.agenda;
+}
+function renderOnboarding(){
+  const box = $("#onboarding"); if (!box) return;
+  const ob = stato.onboarding;
+  box.hidden = !!ob.chiuso;
+  const fatti = ["cerca","chat","agenda"].filter(k => ob.fatti[k]).length;
+  $("#onboarding-progresso").textContent = fatti + " di 3 fatti";
+  $$("[data-onboarding-passo]").forEach(b => {
+    const fatto = !!ob.fatti[b.dataset.onboardingPasso];
+    b.classList.toggle("fatto", fatto);
+    b.querySelector(".num").textContent = fatto ? "✓" : {cerca:"1",chat:"2",agenda:"3"}[b.dataset.onboardingPasso];
+    b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/, fatto$/, "") + (fatto ? ", fatto" : ""));
+  });
+  $("#onboarding-fine").hidden = !onboardingCompleto();
+  if (onboardingCompleto() && !ob.chiuso && schermataCorrente === "bacheca" && !ricercaBacheca.trim()) {
+    clearTimeout(onboardingTimer);
+    onboardingTimer = setTimeout(() => {
+      if (onboardingCompleto() && !stato.onboarding.chiuso) {
+        stato.onboarding.chiuso = true; stato.onboarding.celebrato = true; salva(); renderOnboarding();
+      }
+    }, 5000);
+  }
+}
+function segnaOnboarding(passo){
+  if (!stato.onboarding || stato.onboarding.fatti[passo]) return;
+  stato.onboarding.fatti[passo] = true; salva(); renderOnboarding();
 }
 let toastTimer = null;
 function toast(msg){
@@ -1743,7 +1828,7 @@ function aggiornaPersonaUI(){
 }
 function renderTutto(){
   aggiornaSaldo(); aggiornaEtichetteComune();
-  renderBacheca(); renderMasti(); renderAgenda(); renderInbox();
+  renderBacheca(); renderMasti(); renderAgenda(); renderInbox(); renderOnboarding();
 }
 function passaPersona(id, opzioni){
   if (!PERSONE[id] || id === ioId()) return;
@@ -2539,6 +2624,7 @@ function apriChat(conv){
   $("#chat-lavoro").textContent = conv.lavoro;
   $("#segnala-lavoro").textContent = conv.lavoro;
   renderGuidaChat(); renderStepAccordo(); renderAccordo(); renderMessaggi();
+  segnaOnboarding("chat");
   vai("chat");
 }
 function inviaMessaggio(testo){
@@ -2804,6 +2890,7 @@ function accettaProposta(){
     conv.partecipanti.filter(eGiocabile).map(breveDi).join(" e ") + ".");
   notifica(p.da, io().nome + " ha accettato " + etichettaDataOra(inizio) +
     " per «" + conv.lavoro + "»: appuntamento in agenda.", conv.id);
+  segnaOnboarding("agenda");
   salva(); aggiornaSaldo(); renderAgenda(); renderGuidaChat(); renderStepAccordo();
   renderAccordo(); renderMessaggi(); renderInbox();
   toast("Appuntamento confermato per entrambi: " + etichettaDataOra(inizio) + ".");
@@ -3121,6 +3208,25 @@ function pubblica(ev){
 }
 
 /* ---------- Collegamenti ---------- */
+
+/* Onboarding: azioni dei 3 passi + chiusura persistita */
+$("#onboarding-chiudi").onclick = () => {
+  stato.onboarding.chiuso = true; salva(); renderOnboarding();
+  toast("Guida chiusa: la ritrovi in Profilo, «Come funziona».");
+};
+$$("[data-onboarding-passo]").forEach(b => b.onclick = () => {
+  const passo = b.dataset.onboardingPasso;
+  if (passo === "cerca") {
+    const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("#main").scrollTo({top:0, behavior:ridotto ? "auto" : "smooth"});
+    setTimeout(() => $("#cerca-bacheca").focus({preventScroll:true}), ridotto ? 0 : 350);
+  } else if (passo === "chat") {
+    const conv = stato.conversazioni["conv-marco-antonio-persiana"];
+    if (conv) apriChat(conv); else { renderInbox(); vai("inbox"); }
+  } else if (passo === "agenda") {
+    renderAgenda(); vai("agenda");
+  }
+});
 $$("[data-persona]").forEach(b => b.onclick = () => passaPersona(b.dataset.persona));
 $("#apri-inbox").onclick = () => { renderInbox(); vai("inbox"); };
 document.addEventListener("click", e => { if (e.target.closest("[data-vai-bacheca]")) vai("bacheca"); });
@@ -3136,6 +3242,7 @@ $("#switch-vicini").onclick = () => impostaFeed("vicini");
 $("#switch-masti").onclick = () => impostaFeed("masti");
 $("#cerca-bacheca").addEventListener("input", e => {
   ricercaBacheca = e.target.value;
+  if (ricercaBacheca.trim().length >= 2) segnaOnboarding("cerca");
   $("#pulisci-bacheca").hidden = !ricercaBacheca;
   renderBacheca();
 });
@@ -3168,6 +3275,7 @@ function applicaSuggerimento(chiave, daMasti){
   $("#main").scrollTo({top: $("#main").scrollHeight, behavior:"smooth"});
 }
 $$("[data-ricerca-popolare]").forEach(b => b.onclick = () => {
+  segnaOnboarding("cerca");
   ricercaBacheca = b.dataset.ricercaPopolare;
   $("#cerca-bacheca").value = ricercaBacheca;
   $("#pulisci-bacheca").hidden = false;
